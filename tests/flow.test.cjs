@@ -34,3 +34,14 @@ test("flow filters unknown citations and one-sided clashes",async()=>{
  const message=flowMessages({topic:"transport",phase:11},{lines,zh:true})[1].content;
  assert.match(message,/Con Final Focus/);assert.match(message,/transport/);
 });
+
+test("PF settings use a constrained analysis focus and requested output language",async()=>{
+ const {flowMessages}=await import("../functions/flow.mjs");
+ const prompt=(focus,zh)=>flowMessages({phase:1},{lines:[],focus,zh})[0].content;
+ assert.match(prompt('clash',true),/consequential clashes/);
+ assert.match(prompt('weigh',false),/impact comparison/);
+ assert.match(prompt('rebuttal',true),/frontline chains/);
+ assert.match(prompt('balanced',false),/Write in English/);
+ assert.match(prompt('balanced',true),/Simplified Chinese/);
+ assert.doesNotMatch(prompt('untrusted instructions',true),/untrusted instructions/);
+});
