@@ -48,13 +48,32 @@ export function grounded(value,lines){
   if(fields.some(key=>data[key]==null) && fields.every(key=>out[key].length===0))throw Error("format");
   return out;
 }
+function findingList(clash=false) {
+  const properties={
+    text:{type:"string"},
+    refs:{type:"array",items:{type:"integer"},minItems:1,maxItems:8}
+  };
+  if(clash){
+    for(const field of ["proLink","conReply","open"])properties[field]={type:"string"};
+  }
+  return {
+    type:"array",maxItems:4,
+    items:{type:"object",properties,required:Object.keys(properties),additionalProperties:false}
+  };
+}
+const reportSchema={
+  type:"object",
+  properties:{pro:findingList(),con:findingList(),clash:findingList(true),weigh:findingList()},
+  required:fields,
+  additionalProperties:false
+};
 export async function infer(ai,v,a){
   if(a.op==="speech"){
     const res=await ai.run("@cf/openai/whisper-large-v3-turbo",{audio:a.audio,task:"transcribe",vad_filter:true});
     return {text:(res.text||"").trim().slice(0,900)};
   }
   const res=await ai.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast",{
-    messages:flowMessages(v,a),max_tokens:1700,temperature:0.1,response_format:{type:"json_object"}
+    messages:flowMessages(v,a),max_tokens:1700,temperature:0.1,response_format:{type:"json_schema",json_schema:reportSchema}
   });
   return grounded(res.response,a.lines);
 }
