@@ -41,12 +41,17 @@ async function until(test){
 async function run(){
   const [a,b,j,c]=await Promise.all(Array.from({length:4},connect));
   await assert.rejects(a.send('token'),/expired/);
-  const contested=await Promise.allSettled([a,b].map(x=>x.send('join',{role:'Pro-1'})));
+  await assert.rejects(j.send('join',{role:'Judge',proof:key}),/owner-required/);
+  const owner=require('node:fs').readFileSync(0,'utf8').trim();
+  await j.send('join',{role:'Judge',proof:key,owner});
+  const codes=await j.send('codes');
+  await assert.rejects(a.send('join',{role:'Pro-1',teamCode:codes.Con}),/team-key/);
+  const contested=await Promise.allSettled([a,b].map(x=>x.send('join',{role:'Pro-1',teamCode:codes.Pro})));
   assert.equal(contested.filter(x=>x.status==='fulfilled').length,1);
   const [p,q]=contested[0].status==='fulfilled'?[a,b]:[b,a];
   await q.send('join',{role:'Audience'});
-  await c.send('join',{role:'Con-1'});
-  await j.send('join',{role:'Judge',proof:key});
+  await c.send('join',{role:'Con-1',teamCode:codes.Con});
+  await assert.rejects(q.send('codes'),/denied/);
   await until(()=>Object.keys(p.view.members).length===4);
   assert.equal(p.view.judge,undefined);
   await assert.rejects(q.send('reset'),/denied/);
@@ -63,12 +68,24 @@ async function run(){
     assert.match(pro.token,/^007/);
     assert.equal(new Set([pub.channel,pro.channel,con.channel]).size,3);
   }else await assert.rejects(p.send('token'),/media-unconfigured/);
+  const session=contested.find(x=>x.status==='fulfilled').value;
   p.close();
+  const fresh=await connect();
+  await assert.rejects(fresh.send('resume',{uid:session.uid,secret:'bad'}),/expired/);
+  await fresh.send('resume',session);
+  assert.equal(fresh.view.members[session.uid].role,'Pro-1');
+  assert.ok((await fresh.send('lobby')).taken.includes('Pro-1'));
+  await fresh.send('leave');
   await until(()=>Object.keys(q.view.members).length===3);
   const replacement=await connect();
-  await replacement.send('join',{role:'Pro-1'});
+  await replacement.send('join',{role:'Pro-1',teamCode:codes.Pro});
   await j.send('reset');
   assert.equal(Object.keys(j.view.members).length,1);
+  assert.deepEqual(j.view.chat,[]);
+  assert.equal(j.view.topic,'');
+  const late=await connect();
+  await assert.rejects(late.send('join',{role:'Pro-1',teamCode:codes.Pro}),/team-key/);
+  await assert.rejects(late.send('resume',session),/expired/);
   await j.send('leave');
   console.log('PASS: concurrent claims, permissions, clocks, chat, media isolation, disconnect, reclaim, reset');
 }

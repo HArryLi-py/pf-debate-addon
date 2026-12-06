@@ -19,6 +19,8 @@ function reset(v) {
     Con: clock(180000),
     auto: false,
     grants: {},
+    chat: [], topic: "",
+    epoch: (v.epoch || 0) + 1,
     revision: (v.revision || 0) + 1,
   });
 }
@@ -69,7 +71,7 @@ function apply(root, uid, a, now) {
       root.judge = a.proof;
     }
     check(Object.keys(v.members).length < 100, "full");
-    let id = ids[r] || 401;
+    let id = root.secure ? (v.serial = (v.serial || 1000) + 1) : ids[r] || 401;
     while (Object.values(v.members).some((x) => x.id === id)) id++;
     v.members[uid] = {
       role: r,
@@ -181,7 +183,7 @@ function route(v, uid, room, team, now) {
     .map(([k, x]) => k + x.role)
     .sort();
   const channel = hash(
-    JSON.stringify([room, team ? side : "main", members]),
+    JSON.stringify([room, v.epoch, team ? side : "main", team ? members : []]),
   ).slice(0, 48);
   return { channel, id: m.id, viewer: m.role === "Audience" };
 }

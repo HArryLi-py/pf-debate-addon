@@ -2,12 +2,29 @@
   "name": "pf-debate-room",
   "main": "worker.mjs",
   "compatibility_date": "2026-03-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "workers_dev": true,
   "preview_urls": false,
   "durable_objects": {
-    "bindings": [{"name":"ROOMS", "class_name":"DebateRoom"}]
+    "bindings": [
+      {
+        "name": "ROOMS",
+        "class_name": "DebateRoom"
+      }
+    ]
   },
-  "migrations":[{"tag":"v1","new_sqlite_classes":["DebateRoom"]}],
-  "vars":{"SITE_ORIGIN":"https://harryli-py.github.io"}
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "DebateRoom"
+      ]
+    }
+  ],
+  "vars": {
+    "SITE_ORIGIN": "https://harryli-py.github.io",
+    "OWNER_DIGEST": "28caa2e0fb6d6940737f3c5f542cec2386aeac83b620199ff846d0bf0b130d19"
+  }
 }

@@ -103,10 +103,26 @@ body{font-family:var(--font);font-size:14px;color:var(--fg);background:var(--bg)
 .footer .st{flex:1;font-size:11px;color:var(--muted)}.footer .st.ok{color:var(--ok)}.footer .st.err{color:var(--con)}
 .main-row,.room,.center-panel{overflow:auto}.footer,.judge-ctrl{flex-wrap:wrap}.claim{overflow:auto}.judge-row .avatar{width:50px;height:50px}.center-panel{justify-content:flex-start}.footer button:disabled{opacity:.45}button[hidden],div[hidden]{display:none!important}
 @media(max-width:740px){.main-row{display:grid;grid-template-columns:1fr 1fr;flex:none}.center-panel{grid-column:1/-1;grid-row:1}.avatar{width:70px;height:70px}.chat-bar{flex-shrink:0}.footer{position:sticky;bottom:0}.team{justify-content:flex-start}}
+[hidden]{display:none!important}
+dialog{margin:auto;border:0;border-radius:16px;box-shadow:0 15px 60px #172b4d40;color:#192d46;padding:24px;width:min(385px,94vw)}
+dialog::backdrop{background:#11243a66}
+dialog input,dialog button{font:inherit;border:1px solid #bac8d8;border-radius:8px;padding:10px}
+dialog input{width:100%;margin-bottom:12px}
+dialog p,dialog pre{white-space:pre-wrap;line-height:1.6;margin:12px 0}
+dialog button,#codesBtn{cursor:pointer;background:#215bbd;color:white;padding:9px 14px;border-radius:8px}
+#accessCancel{background:white;color:#283e57}
+.claim-grid button:disabled{opacity:.48;cursor:not-allowed}
 </style>
 </head>
 <body>
 
+<dialog id="access"><form method="dialog">
+<h3 id="accessTitle"></h3><p id="accessHint"></p>
+<input type="password" id="ownerKey" autocomplete="off" maxlength="128">
+<input type="password" id="accessKey" autocomplete="new-password" required maxlength="128">
+<button id="accessOK" value="ok"></button> <button id="accessCancel" value="cancel" formnovalidate></button>
+</form></dialog>
+<dialog id="codesDialog"><pre id="codesText"></pre><form method="dialog"><button>OK</button></form></dialog>
 <div class="claim" id="claim">
   <div class="claim-card">
     <div class="claim-icon">🎤</div>
@@ -170,7 +186,7 @@ body{font-family:var(--font);font-size:14px;color:var(--fg);background:var(--bg)
     <div class="mic-pulse" id="micPulse"><div class="mic-pulse-fill" id="micPulseFill"></div></div>
     <button id="camBtn">📹 摄像</button>
     <button id="retry" hidden>Retry</button><button id="switchBtn">🔄 换座位</button>
-    <button id="resetBtn"></button><button id="simBtn">👥 模拟4人</button>
+    <button id="codesBtn" hidden></button><button id="resetBtn"></button><button id="simBtn">👥 模拟4人</button>
     <button id="leaveBtn">离开</button>
     <div class="st" id="stLine">Ready</div>
   </div>
@@ -233,18 +249,18 @@ function renderClaim(){
   var g=$('claimGrid');g.innerHTML='';
   if(claimStep===0){
     $('claimTitle').textContent=t('profile');
-    g.innerHTML='<div style="grid-column:span 2;text-align:center;padding:8px"><button onclick="claimStep=1;renderClaim()" style="background:var(--pro);color:#fff;border:0;border-radius:var(--r);padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer">'+t('nextSide')+'</button></div>';
+    g.innerHTML='<div style="grid-column:span 2;text-align:center;padding:8px"><button onclick="chooseSide()" style="background:var(--pro);color:#fff;border:0;border-radius:var(--r);padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer">'+t('nextSide')+'</button></div>';
   }else if(claimStep===1){
     $('claimTitle').textContent=t('chooseSide');
     [[t('pro'),'pro'],[t('con'),'con'],[t('judge'),'judge'],[t('audience'),'aud']].forEach(function(it){
-      var b=document.createElement('button');b.className='cb '+it[1];b.textContent=it[0];b.onclick=function(){if(it[1]==='judge'){claimSeat('Judge')}else if(it[1]==='aud'){claimSeat('Audience')}else{claimStep=it[1];renderClaim()}};g.appendChild(b)});
+      var b=document.createElement('button');b.className='cb '+it[1];b.textContent=it[0];b.disabled=it[1]==='judge'?!!seats.Judge:!!lobbyInfo&&!lobbyInfo.created;if(b.disabled&&seats.Judge&&it[1]==='judge')b.textContent+=' · '+t('seatOccupied');b.onclick=function(){if(it[1]==='judge'){claimSeat('Judge')}else if(it[1]==='aud'){claimSeat('Audience')}else{claimStep=it[1];renderClaim()}};g.appendChild(b)});
   }else if(claimStep==='pro'){
     $('claimTitle').textContent=t('proSelect');
-    ['Pro-1','Pro-2'].forEach(function(r){var b=document.createElement('button');b.className='cb pro';b.innerHTML=r+'<br><small>'+(r==='Pro-1'?t('debater1'):t('debater2'))+'</small>';b.disabled=!!seats[r];b.onclick=function(){claimSeat(r)};g.appendChild(b)});
+    ['Pro-1','Pro-2'].forEach(function(r){var b=document.createElement('button');b.className='cb pro';b.innerHTML=r+'<br><small>'+(r==='Pro-1'?t('debater1'):t('debater2'))+'</small>';b.disabled=!!seats[r];if(b.disabled)b.textContent=r+' · '+t('seatOccupied');b.onclick=function(){claimSeat(r)};g.appendChild(b)});
     var bk=document.createElement('button');bk.className='rb';bk.textContent=t('back');bk.onclick=function(){claimStep=1;renderClaim()};g.appendChild(bk);
   }else if(claimStep==='con'){
     $('claimTitle').textContent=t('conSelect');
-    ['Con-1','Con-2'].forEach(function(r){var b=document.createElement('button');b.className='cb con';b.innerHTML=r+'<br><small>'+(r==='Con-1'?t('debater1'):t('debater2'))+'</small>';b.disabled=!!seats[r];b.onclick=function(){claimSeat(r)};g.appendChild(b)});
+    ['Con-1','Con-2'].forEach(function(r){var b=document.createElement('button');b.className='cb con';b.innerHTML=r+'<br><small>'+(r==='Con-1'?t('debater1'):t('debater2'))+'</small>';b.disabled=!!seats[r];if(b.disabled)b.textContent=r+' · '+t('seatOccupied');b.onclick=function(){claimSeat(r)};g.appendChild(b)});
     var bk=document.createElement('button');bk.className='rb';bk.textContent=t('back');bk.onclick=function(){claimStep=1;renderClaim()};g.appendChild(bk);
   }
 }
@@ -264,7 +280,7 @@ function statusLine(msg,err=false){
  const el=$(myRole?'stLine':'claimStatus');el.textContent=msg;el.className=(myRole?'st':'cs')+(err?' err':'');
 }
 function fail(e){
- const errors={'seat-taken':['Seat taken. Choose another.','席位已被占用，请重新选择。'],'judge-key':['Incorrect judge key.','裁判口令错误。'],denied:['Permission denied.','无权执行此操作。'],expired:['Session expired. Rejoin.','连接过期，请重新加入。'],running:['Stop the current timer first.','请先停止当前计时。'],exhausted:['Prep exhausted.','准备时间已用完。'],stale:['Round updated. Try again.','赛程已更新，请重试。']};
+ const errors={'team-key':['Wrong team code. Ask the judge.','队伍口令错误，请向裁判核对。'],'owner-required':['Organizer creation code required.','请由组织者输入正确的建房码创建房间。'],rate:['Try again in a minute.','请求过多，请稍后重试。'],'seat-taken':['Seat taken. Choose another.','席位已被占用，请重新选择。'],'judge-key':['Incorrect judge key.','裁判口令错误。'],denied:['Permission denied.','无权执行此操作。'],expired:['Session expired. Rejoin.','连接过期，请重新加入。'],running:['Stop the current timer first.','请先停止当前计时。'],exhausted:['Prep exhausted.','准备时间已用完。'],stale:['Round updated. Try again.','赛程已更新，请重试。']};
  statusLine(errors[e.message]?tr(...errors[e.message]):e.message,true);
 }
 const serviceURL = 'https://pf-debate-room.lijiahann.workers.dev';
@@ -316,7 +332,7 @@ async function openRoom(code) {
       }
       pending.clear();
       if(!closed && api===connection && myRole){
-        leave(false,event.code===4001?Error(tr('Round reset by judge.','裁判已重置本轮。')):disconnected());
+        if(event.code===4001||event.code===4002)leave(false,Error(tr('Round reset or session replaced.','本轮已重置或会话已替换。')));else recover();
       }
     };
     socket.onmessage=event=>{
@@ -342,40 +358,136 @@ async function command(op,data={}){
   if(!api||!room)throw Error(tr('Connect to a room first.','请先加入房间。'));
   return api.request({op,revision:view?.revision,...data});
 }
+let lobby, lobbyCode='', lobbyInfo, lobbySeq=0, resumeKey='', recovering=false;
+function clearLobby(){
+ lobbySeq++;lobby?.close();lobby=null;lobbyInfo=null;seats={};
+}
+async function refreshLobby(){
+ if(myRole||joining||!claimStep||document.hidden)return;
+ const code=$('invite').value.trim();
+ if(!code)return;
+ const seq=++lobbySeq;
+ try{
+   if(!lobby||lobbyCode!==code){
+     lobby?.close();
+     const next=await openRoom(code);
+     if(seq!==lobbySeq){next.close();return}
+     lobby=next;lobbyCode=code;
+   }
+   const info=await lobby.request({op:'lobby'});
+   if(seq!==lobbySeq)return;
+   const changed=JSON.stringify(info)!==JSON.stringify(lobbyInfo);
+   lobbyInfo=info;
+   seats=Object.fromEntries(info.taken.map(k=>[k,true]));
+   if(changed){
+     renderClaim();
+     statusLine(info.created?tr('Choose an available seat.','请选择空闲席位。'):tr('The organizer must open this room as Judge first.','请先由组织者选择裁判并创建房间。'));
+   }
+ }catch(e){if(seq===lobbySeq){clearLobby();fail(e)}}
+}
+function chooseSide(){
+ if(!$('invite').value.trim())return statusLine(tr('Enter a room code.','请填写房间码。'),true);
+ claimStep=1;renderClaim();refreshLobby();
+}
+$('invite').oninput=()=>{clearLobby();claimStep=0;renderClaim()};
+setInterval(refreshLobby,5000);
+function credentials(role,create){
+ const dlg=$('access'),host=role==='Judge';
+ $('accessTitle').textContent=create?tr('Create room','创建房间'):host?t('judge'):role;
+ $('ownerKey').hidden=!create;
+ $('ownerKey').placeholder=tr('Organizer creation code','建房码（仅组织者）');
+ $('accessKey').placeholder=host?tr('Judge password · 12+ characters','裁判口令，至少 12 个字符'):tr('Team code from judge','向裁判索取本队口令');
+ $('accessKey').minLength=host?12:1;
+ $('ownerKey').required=create;
+ $('accessHint').textContent=create?tr('Set a new judge password. Save it for future visits.','请设置新的裁判口令，保存好以便重新入场。'):host?tr('Use your existing judge password.','请使用原裁判口令。'):tr('Only share your team code with your partner.','队伍口令仅限本队使用。');
+ $('accessOK').textContent=tr('Continue','继续');$('accessCancel').textContent=tr('Cancel','取消');
+ dlg.returnValue='';dlg.showModal();
+ return new Promise(resolve=>{dlg.onclose=()=>{
+   const value={key:$('accessKey').value.trim(),owner:$('ownerKey').value.trim()};
+   $('accessKey').value=$('ownerKey').value='';
+   resolve(dlg.returnValue==='ok'?value:null);
+ }});
+}
+$('codesBtn').textContent=tr('Team codes','队伍口令');
+$('codesBtn').onclick=async()=>{
+ try{
+   const codes=await command('codes');
+   if(myRole!=='Judge')return;
+   $('codesText').textContent=tr('Send each side only its own code.','请将两组口令分别私发给对应队伍。')+'\n\nPro   '+codes.Pro+'\nCon   '+codes.Con;
+   $('codesDialog').showModal();
+ }catch(e){fail(e)}
+};
+$('codesDialog').onclose=()=>{$('codesText').textContent=''};
+function watch(gen){
+ unsubscribe=api.listen(v=>{
+   if(gen!==generation)return;
+   if(!v?.members?.[uid]){leave(false);return}
+   const wasPrep=prep(),oldEpoch=view?.epoch;
+   view=v;
+   if(oldEpoch!==undefined&&v.epoch!==oldEpoch){
+     $('codesDialog').close();$('chatInput').value=$('topicInput').value='';
+   }
+   if(wasPrep!==prep()||(mode==='all'&&!allowed(myRole)))stopMic();
+   if(prep()&&cam)stopCamera();
+   render();
+   syncMedia();
+ });
+}
+async function recover(){
+ if(recovering||!myRole)return;
+ recovering=true;
+ const gen=generation;
+ unsubscribe?.();api=null;
+ stopMic();stopCamera();filterPlayback();
+ statusLine(tr('Reconnecting…','正在恢复连接…'));
+ for(const delay of [300,800,1600,3000,5000,8000,10000,12000]){
+   await new Promise(r=>setTimeout(r,delay));
+   if(gen!==generation)return;
+   let next;
+   try{
+     next=await openRoom(room);
+     if(gen!==generation){next.close();return}
+     await next.request({op:'resume',uid,secret:resumeKey});
+     if(gen!==generation){next.close();return}
+     api=next;recovering=false;watch(gen);syncMedia(true);
+     statusLine(tr('Reconnected · mic and camera off','已恢复连接，麦克风和摄像头已关闭'));return;
+   }catch(e){next?.close();if(e.message==='expired')break}
+ }
+ if(gen===generation)leave(false,Error('expired'));
+}
 async function claimSeat(role){
  if(joining||myRole)return;
  room=$('invite').value.trim();
- if(!room){statusLine(tr('Enter a shared room code.','请输入房间邀请码。'),true);return}
- joining=true;statusLine(t('joining'));
+ if(!room)return statusLine(tr('Enter a room code.','请填写房间码。'),true);
+ joining=true;lobbySeq++;statusLine(t('joining'));
  try{
-   let proof='';
-   if(role==='Judge'){
-     const key=prompt(tr('Judge passphrase (at least 12 characters). First judge sets it.','裁判口令（至少 12 个字符），首次由裁判设置。'));
-     if(!key||key.length<12)throw Error(tr('Enter at least 12 characters.','口令至少 12 个字符。'));
-     proof=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([room,key]))))).map(n=>n.toString(16).padStart(2,'0')).join('');
+   api=lobbyCode===room&&lobby?lobby:await openRoom(room);
+   lobby=null;lobbyInfo=null;
+   const info=await api.request({op:'lobby'});
+   if(!info.created&&role!=='Judge')throw Error('owner-required');
+   let proof='',owner='',teamCode='';
+   if(role!=='Audience'){
+     const input=await credentials(role,!info.created);
+     if(!input){api.close();api=null;statusLine(t('ready'));return}
+     if(role==='Judge'){
+       if(input.key.length<12)throw Error(tr('Use 12 or more characters.','口令至少 12 个字符。'));
+       owner=input.owner;
+       proof=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([room,input.key]))))).map(n=>n.toString(16).padStart(2,'0')).join('');
+     }else teamCode=input.key;
    }
-   api=await openRoom(room);
-   const result=await command('join',{role,proof,name:$('pfName').value.trim()||'Debater',avatar:$('pfAvatar').value.trim()});
-   uid=result.uid;myRole=role;
+   const result=await command('join',{role,proof,owner,teamCode,name:$('pfName').value.trim()||'Debater',avatar:$('pfAvatar').value.trim()});
+   uid=result.uid;resumeKey=result.secret;myRole=role;
+   if(location.protocol.startsWith('http')){
+     const url=new URL(location.href);url.searchParams.delete('channel');
+     url.hash=new URLSearchParams({room}).toString();history.replaceState(null,'',url);
+   }
    const gen=++generation;
    $('claim').style.display='none';$('room').style.display='flex';$('roomCode').textContent=room;
-   $('judgeCtrl').style.display='none';$('permPanel').hidden=true;
-   for(const id of ['simBtn','resetBtn','micTeamBtn','micAllBtn','camBtn'])$(id).hidden=true;
-   statusLine(t('joining'));
-   unsubscribe=api.listen(v=>{
-     if(gen!==generation)return;
-
-     if(!v?.members?.[uid]){leave(false);return}
-     const wasPrep=prep();
-     view=v;
-     if(wasPrep!==prep()||(prep()&&mode==='all'))stopMic();
-     render();
-     const next=JSON.stringify(Object.entries(v.members).filter(([,m])=>m.role!=='Audience').map(([k,m])=>[k,m.role]).sort());
-     if(signature!==next){signature=next;connectMedia()}
-   });
-   heartbeat=setInterval(()=>command('heartbeat').catch(e=>{if(gen===generation){if(e.message==='expired')leave(false,e);else fail(e)}}),25000);
+   $('codesBtn').hidden=role!=='Judge';
+   watch(gen);
+   heartbeat=setInterval(()=>{if(api)command('heartbeat').catch(e=>{if(gen===generation&&!recovering){if(e.message==='expired')leave(false,e);else fail(e)}})},25000);
    tick=setInterval(drawClock,250);
- }catch(e){if(myRole)await leave(true);else api?.close();fail(e)}
+ }catch(e){if(myRole)await leave(true);else {api?.close();api=null}fail(e)}
  finally{joining=false}
 }
 function render(){
@@ -406,7 +518,7 @@ function render(){
    $('nm-'+role).textContent=name;
    const av=$('av-'+role);
    av.classList.toggle('speaking',!!active);
-   if(!m)av.replaceChildren();
+   if(!m||av.dataset.id!==String(m.id))av.replaceChildren();av.dataset.id=m?String(m.id):'';
    setAvatar(role,m?.avatar,name);
    $('st-'+role).textContent=active?tr('Scheduled','本阶段发言'):'—';
    if(judge&&m&&i<4){
@@ -434,7 +546,7 @@ function drawClock(){
  $('stopPrepBtn').disabled=!prep();
  $('tStart').disabled=prep()||!!v.timer.end;
  $('tPause').disabled=!v.timer.end;
- if(!ticking&&[v.timer,v.Pro,v.Con].some(c=>c.end&&c.end<=now())){
+ if(!recovering&&!ticking&&[v.timer,v.Pro,v.Con].some(c=>c.end&&c.end<=now())){
    ticking=true;command('tick').catch(fail).finally(()=>setTimeout(()=>ticking=false,1200));
  }
  const level=track=>Math.min(100,(track?.getVolumeLevel()||0)*500)+'%';
@@ -448,7 +560,7 @@ for(const [id,op] of Object.entries({phNext:'next',phPrev:'prev',tStart:'start',
  $(id).onclick=()=>command(op).catch(fail);
 }
 for(const side of ['Pro','Con'])$(side.toLowerCase()+'PrepBtn').onclick=()=>command('prep',{side}).catch(fail);
-$('resetBtn').onclick=()=>{if(confirm(tr('Release other seats and reset all timers?','释放其他席位并重置全部计时？')))command('reset').catch(fail)};
+$('resetBtn').onclick=()=>{if(confirm(tr('Release seats, clear chat and topic, rotate team codes and reset timers?','释放其他席位、清空聊天和辩题、更换队伍口令并重置计时？')))command('reset').catch(fail)};
 $('topicInput').onchange=()=>command('topic',{text:$('topicInput').value}).catch(fail);
 $('chatInput').maxLength=1000;
 $('chatBtn').onclick=async()=>{
@@ -462,9 +574,9 @@ function buttons(){
  const spectator=myRole==='Audience',ready=media.some(x=>x.ready&&!x.team);
  $('micTeamBtn').hidden=!teamRole();
  $('micAllBtn').hidden=$('camBtn').hidden=spectator;
- $('micTeamBtn').disabled=deviceBusy||!media.some(x=>x.team&&x.ready);
- $('micAllBtn').disabled=deviceBusy||!ready||prep();
- $('camBtn').disabled=deviceBusy||!ready;
+ $('micTeamBtn').disabled=recovering||deviceBusy||!media.some(x=>x.team&&x.ready);
+ $('micAllBtn').disabled=recovering||deviceBusy||!ready||!allowed(myRole);
+ $('camBtn').disabled=recovering||deviceBusy||!ready||prep();
  $('micTeamBtn').textContent=t(mode==='team'?'micTeamOn':'micTeam');
  $('micAllBtn').textContent=t(mode==='all'?'micAllOn':'micAll');
  $('camBtn').textContent=t(cam?'camOff':'camOn');
@@ -480,58 +592,125 @@ function stopCamera(){
  const track=cam;cam=null;closeTrack(track);
  if(track){for(const x of media)if(x.client.localTracks?.includes(track))x.client.unpublish(track).catch(()=>{})}
 }
+const allowed=role=>!!view&&!prep()&&(role==='Judge'||PHASES[view.phase-1].pub.includes(role));
+function audible(entry,id){
+ const role=roles.find(r=>seats[r]?.id===id);
+ return role&&(entry.team?teamRole()&&role.split('-')[0]===myRole.split('-')[0]:allowed(role));
+}
+function filterPlayback(){
+ for(const x of media)for(const user of x.client.remoteUsers){
+   const audio=user.audioTrack;
+   if(audio){
+     if(!recovering&&audible(x,user.uid)){if(!audio.isPlaying)audio.play()}
+     else if(audio.isPlaying)audio.stop();
+   }
+   const video=user.videoTrack,box=videoBox(user.uid);
+   if(video&&(!box||prep()||recovering)){video.stop();box?.replaceChildren()}
+   else if(video&&box&&!video.isPlaying&&!x.team)video.play(box);
+ }
+}
+const active=x=>media.includes(x)&&!x.retired;
+async function retire(x){
+ if(x.retired)return x.done;
+ x.retired=true;clearTimeout(x.timer);clearTimeout(x.stalled);
+ x.client.removeAllListeners();
+ x.done=(async()=>{
+   try{await x.joining}catch{}
+   try{await x.client.leave()}catch{}
+ })();
+ return x.done;
+}
 async function disconnect(){
- mediaVersion++;stopMic();stopCamera();
+ mediaVersion++;stopMic();stopCamera();clearTimeout(retryTimer);
  const old=media;media=[];buttons();
  for(const r of roles)$('av-'+r).replaceChildren();
- await Promise.allSettled(old.map(x=>{x.client.removeAllListeners();return x.client.leave()}));
+ await Promise.allSettled(old.map(retire));
 }
 function videoBox(id){const role=roles.find(r=>seats[r]?.id===id);return role?$('av-'+role):null}
-async function connectMedia(){
- $('retry').hidden=true;const gen=generation;
- const closing=disconnect(),ver=mediaVersion;await closing;
- if(ver!==mediaVersion||gen!==generation||!myRole)return;
- render();
+let retryTimer,retries=0;
+function reportReady(){
+ buttons();
+ if(!recovering&&myRole&&media.length===(teamRole()?2:1)&&media.every(x=>x.ready)){
+   retries=0;$('retry').hidden=true;statusLine(t('joined'));
+ }
+}
+function retryMedia(x,e){
+ if(!active(x))return;
+ x.ready=false;x.failed=true;buttons();$('retry').hidden=false;
+ statusLine(t('joinFailed')+(e?.message||tr('Reconnecting','重连中')),true);
+ clearTimeout(x.timer);
+ if(x.attempt<5)x.timer=setTimeout(()=>{if(active(x)&&!recovering)replaceChannel(x.team,x.key,x.attempt+1)},Math.min(15000,1000*2**x.attempt));
+}
+async function replaceChannel(team,key,attempt=0){
+ const old=media.find(x=>x.team===team);
+ const client=AgoraRTC.createClient({mode:'rtc',codec:'vp8'});
+ const x={client,team,key,ready:false,attempt};
+ media=media.filter(y=>y!==old);media.push(x);media.sort((a,b)=>Number(a.team)-Number(b.team));
+ if(old)await retire(old);
+ if(!active(x))return;
+ const ticket=()=>command('token',{team});
+ async function renew(){
+   if(!active(x)||x.renewing||recovering)return;
+   x.renewing=true;
+   try{
+     const t=await ticket();if(!active(x))return;
+     if(t.channel!==x.channel)return replaceChannel(team,key);
+     await client.renewToken(t.token);
+   }catch(e){retryMedia(x,e)}finally{x.renewing=false}
+ }
+ client.on('token-privilege-will-expire',renew);
+ client.on('token-privilege-did-expire',()=>retryMedia(x,Error('Token expired')));
+ client.on('connection-state-change',state=>{
+   if(!active(x)||!x.joined)return;
+   clearTimeout(x.stalled);
+   if(state==='CONNECTED'){x.ready=true;x.failed=false;clearTimeout(x.timer);reportReady()}
+   else if(state==='DISCONNECTED')retryMedia(x);
+   else if(state==='RECONNECTING'){
+     x.ready=false;buttons();statusLine(tr('Reconnecting audio…','语音重连中…'));
+     x.stalled=setTimeout(()=>retryMedia(x),12000);
+   }
+ });
+ client.on('user-published',async(user,type)=>{
+   if(!active(x)||!roles.some(r=>seats[r]?.id===user.uid)||!['audio','video'].includes(type)||(team&&type==='video'))return;
+   try{
+     await client.subscribe(user,type);
+     if(active(x))filterPlayback();
+   }catch(e){if(active(x)&&user[type==='audio'?'hasAudio':'hasVideo'])fail(e)}
+ });
+ client.on('user-unpublished',(u,type)=>{if(type==='video'&&active(x)){videoBox(u.uid)?.replaceChildren();render()}});
+ try{
+   const t=await ticket();if(!active(x))return;
+   x.channel=t.channel;
+   x.joining=client.join(t.appId,t.channel,t.token,t.uid);
+   await x.joining;if(!active(x))return;
+   x.joined=true;
+   for(const track of [mode===(team?'team':'all')?mic:null,team?null:cam]){
+     if(active(x)&&track&&(track===mic||track===cam))await client.publish(track);
+   }
+   if(active(x)){x.ready=true;reportReady()}
+ }catch(e){retryMedia(x,e)}
+}
+function syncMedia(force=false){
+ if(!view||recovering)return;
  if(typeof AgoraRTC==='undefined'){
-   statusLine(t('sdkNotLoaded'),true);
-   if(!window._af)setTimeout(()=>{if(ver===mediaVersion&&myRole)connectMedia()},1500);
+   statusLine(t('sdkNotLoaded'),true);$('retry').hidden=false;
+   clearTimeout(retryTimer);if(retries++<10)retryTimer=setTimeout(()=>syncMedia(),1500);
    return;
  }
- statusLine(t('joining'));
- try{
-   for(const team of teamRole()?[false,true]:[false]){
-     const session=api;
-     const token=()=>session.request({op:'token',team});
-     const ticket=await token();
-     if(ver!==mediaVersion)return;
-     const client=AgoraRTC.createClient({mode:'rtc',codec:'vp8'});
-     const entry={client,team,ready:false};media.push(entry);
-     client.on('token-privilege-will-expire',async()=>{
-       try{const next=await token();if(ver!==mediaVersion)return;
-         if(next.channel!==ticket.channel){connectMedia();return}
-         await client.renewToken(next.token)
-       }catch(e){if(ver===mediaVersion)fail(e)}
-     });
-     client.on('user-published',async(user,type)=>{
-       if(ver!==mediaVersion||!roles.some(r=>seats[r]?.id===user.uid))return;
-       if(team&&type==='video')return;
-       try{
-         const track=await client.subscribe(user,type);
-         if(ver!==mediaVersion)return;
-         if(type==='audio')track.play();
-         else if(type==='video'){const box=videoBox(user.uid);if(box){box.replaceChildren();track.play(box)}}
-       }catch(e){if(ver===mediaVersion)fail(e)}
-     });
-     client.on('user-unpublished',(u,type)=>{if(type==='video'&&ver===mediaVersion){videoBox(u.uid)?.replaceChildren();render()}});
-     await client.join(ticket.appId,ticket.channel,ticket.token,ticket.uid);
-     if(ver!==mediaVersion){await client.leave();return}
-     entry.ready=true;buttons();
+ filterPlayback();
+ for(const team of teamRole()?[false,true]:[false]){
+   const key=JSON.stringify([view.epoch,team?Object.entries(view.members).filter(([,m])=>m.role.startsWith(myRole.split('-')[0]+'-')).map(([k])=>k).sort():[]]);
+   const old=media.find(x=>x.team===team);
+   if(!old||old.key!==key||(force&&!old.ready)){
+     if(!team&&old&&old.key!==key){stopMic();stopCamera()}
+     replaceChannel(team,key).catch(fail);
    }
-   statusLine(t('joined'));
- }catch(e){if(ver===mediaVersion){statusLine(e.message==='media-unconfigured'?tr('Audio setup pending. Timers and chat are available.','语音证书待配置，计时和聊天可用。'):t('joinFailed')+e.message,true);$('retry').hidden=false}}
+ }
+ buttons();
 }
+function connectMedia(){syncMedia(true)}
 async function toggleDevice(which){
- if(deviceBusy||!view||myRole==='Audience')return;
+ if(deviceBusy||recovering||!view||myRole==='Audience'||(which==='camera'&&prep())||(which==='all'&&!allowed(myRole)))return;
  deviceBusy=true;
  const ver=mediaVersion;
  let track;
@@ -543,11 +722,11 @@ async function toggleDevice(which){
    const entry=media.find(x=>x.team===team&&x.ready);
    if(!entry)throw Error(t('sdkNotLoaded'));
    track=await (camera?AgoraRTC.createCameraVideoTrack():AgoraRTC.createMicrophoneAudioTrack());
-   const valid=()=>ver===mediaVersion&&(camera||mv===micVersion);
-   if(!valid()){closeTrack(track);return}
+   const valid=()=>!recovering&&active(entry)&&ver===mediaVersion&&(camera?!prep():mv===micVersion&&(team||allowed(myRole)));
+   if(!valid()){if(cam===track)stopCamera();else if(mic===track)stopMic();else closeTrack(track);return}
    if(camera)cam=track;else{mic=track;mode=which}
    await entry.client.publish(track);
-   if(!valid()){closeTrack(track);return}
+   if(!valid()){if(cam===track)stopCamera();else if(mic===track)stopMic();else closeTrack(track);return}
    if(camera){const box=$('av-'+myRole);box.replaceChildren();track.play(box)}
  }catch(e){
    if(track&&track===mic)stopMic();else if(track&&track===cam)stopCamera();else closeTrack(track);
@@ -559,9 +738,9 @@ $('micTeamBtn').onclick=()=>toggleDevice('team');
 $('camBtn').onclick=()=>toggleDevice('camera');
 async function leave(release=true,error=null){
  if(!myRole)return;
- generation++;clearInterval(heartbeat);clearInterval(tick);unsubscribe?.();unsubscribe=null;
+ generation++;recovering=false;resumeKey="";$('codesDialog').close();clearInterval(heartbeat);clearInterval(tick);unsubscribe?.();unsubscribe=null;
  const session=api;
- const request=release?command('leave').catch(e=>{error=e}):Promise.resolve();
+ const request=release&&api?command('leave').catch(e=>{error=e}):Promise.resolve();
  api=null;
  const closing=disconnect();
  view=null;myRole='';signature='';seats={};claimStep=0;

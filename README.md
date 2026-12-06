@@ -14,13 +14,13 @@ Google Docs 编辑工具和外部 PF 辩论房间。文档功能在绑定脚本�
 
 Cloudflare Worker 通过 WebSocket 接收请求，邀请的 SHA-256 摘要用于选择房间。每条连接获得独立的随机身份。每个房间在 Durable Object 内同步更新状态。只有在席成员可以申请所在频道的短期 Agora 令牌。Firebase Spark 可保留，迁移后无需部署 Firebase Functions。原有数据库中的历史数据及其访问规则仍需由管理员管理。
 
-1. 在 Agora 控制台停用泄露的证书，检查旧版公开签名服务的部署状态。新证书只填写在 Worker 的 AGORA_CERTIFICATE 机密中。请勿提交到 Git。
-2. 从仓库根目录安装依赖并部署。首次设置密钥可在 Cloudflare 控制台完成，也可以通过以下最后一条命令的隐藏输入填写。
+1. 在 Agora 控制台停用泄露的证书，检查旧版公开签名服务的部署状态。新证书只填写在 Worker 的 AGORA_SIGNING_KEY 机密中。请勿提交到 Git。
+2. 首次部署前，生成 24 字节以上的随机建房码，私下保存，将其 SHA-256 十六进制摘要写入 functions/wrangler.jsonc 的 OWNER_DIGEST。请勿提交建房码。再从仓库根目录安装依赖并部署。首次设置密钥可在 Cloudflare 控制台完成，也可以通过以下最后一条命令的隐藏输入填写。
 
 ```sh
 npm ci --prefix functions
 functions/node_modules/.bin/wrangler deploy --config functions/wrangler.jsonc
-functions/node_modules/.bin/wrangler secret put AGORA_CERTIFICATE --config functions/wrangler.jsonc
+functions/node_modules/.bin/wrangler secret put AGORA_SIGNING_KEY --config functions/wrangler.jsonc
 ```
 
 3. 核对 Audio.html 和 Sidebar.html 的 serviceURL 与部署地址。更新 GitHub Pages 上的 Audio.html 和 background5.jpeg，更新 Google 项目内的 Sidebar.html、Audio.html。若更换前端域名，更新 Worker 配置的 SITE_ORIGIN 及侧边栏链接。
@@ -28,16 +28,20 @@ functions/node_modules/.bin/wrangler secret put AGORA_CERTIFICATE --config funct
 
 ## 比赛
 
-默认房间邀请由绑定脚本随机生成，使用链接片段传递。也可以输入双方约定的高强度随机房间码。每场新比赛建议使用新码。裁判应在分发邀请前先加入，自行设置至少 12 字符的独立裁判口令，后续重入使用同一口令。不要复用账号密码。未占用的辩手席位可由持有邀请的人认领，请核对席位再开始私聊。模拟四人仅补齐空位的显示。重置本轮会让其他人重新选座，保留辩题、聊天和裁判口令。
+文档默认使用随机房间码。也可以在侧边栏填写新的随机房间码。房间链接允许观众加入，避免公开传播。旧版房间与新版本隔离，首次进入新版需重新创建。
 
-房间通过 WebSocket 广播状态，服务端处理席位、授权和计时。心跳每 25 秒续期，意外断开后席位最多保留约 90 秒，下次操作清理。裁判可以授权在席辩手控制计时。双方各有累计 3 分钟准备时间。阶段到零可重启或连续推进。准备时关闭全员麦，队内通话使用按队伍和成员隔离的频道。成员变化时重连会关闭本地采集，需要重新开麦。语音证书由 Worker 用于签发令牌。媒体服务不可用时，赛程和聊天仍可独立运行。
+1. 组织者选择裁判，输入建房码，并为该房间设置至少 12 个字符的独立裁判口令。后续进入同一房间只用裁判口令。请勿共享建房码。
+2. 裁判点击「队伍口令」，将正反方口令分别私发给本队两人。辩手选择空位并输入本队口令。观众无需队伍口令。只有裁判可以查看口令、重置比赛和授予控制权。
+3. 全场麦限本阶段发言人及裁判，准备期间关闭全场麦和摄像头。队内频道按队伍和成员隔离。更换队员只更新本队频道。重置会清空聊天、辩题、权限、计时，释放其他席位，更换队伍口令，保留裁判口令。新一场若要更换观众范围，请另用新房间码。
+4. 每 25 秒续期，意外断线后在上次续期的 90 秒内可凭当前页面的私有凭据恢复席位。恢复后重新手动开麦或打开摄像头。主动离开立即释放席位。语音连接出错会自动重试，也可点「重连语音」。每个房间最多 100 人，每分钟最多签发 240 个令牌，每条连接每分钟最多 16 个。实际用量仍需监控。
 
 ## 验证
 
 ```sh
 node --test tests/*.test.cjs
 # 在本地 Wrangler 开发服务运行时测试多个 WebSocket 连接
-node tests/cloudflare.cjs ws://127.0.0.1:8787 --test-media
+node tests/cloudflare.cjs ws://127.0.0.1:8787 < ~/.config/pf-debate/room-owner.txt
+# 配置本地测试证书后可添加 --test-media。仅向自己管理的服务提供建房码。
 # 如已安装 Playwright 和 Google Chrome，另外执行离线浏览器回归
 node tests/browser.cjs
 ```

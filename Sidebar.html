@@ -166,6 +166,7 @@
   <hr>
 
   <h4 id="lbl-voice">Voice room</h4>
+  <p id="voiceHint" style="font-size:12px;line-height:1.5"></p>
   <div class="row"><input id="roomCode" placeholder="Room code (blank = doc default)" style="flex:1;padding:6px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px"></div>
   <div class="row"><a id="audioLink" rel="noopener noreferrer" target="_blank" style="display:block;text-align:center;text-decoration:none;color:#fff;background:#2563eb;border-radius:10px;padding:8px 12px;font-weight:600;font-size:13px">📞 Join voice room</a></div>
 
@@ -232,6 +233,7 @@
       $('fbTestBtn').textContent=st('fbTest');
       $('fbResult').textContent=st('fbResult');
       $('lbl-voice').textContent=st('voice');
+      $('voiceHint').textContent=zh?'首次由组织者选择裁判并输入建房码。辩手向裁判索取本队口令，观众直接加入。':'The organizer opens the room as Judge first. Debaters need their team code from the judge. Spectators join directly.';
       $('lbl-settings').textContent=st('settings');
       $('lbl-titlesize').textContent=st('titleSize');
       $('lbl-blocksize').textContent=st('blockSize');

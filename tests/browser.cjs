@@ -106,14 +106,16 @@ const { chromium } = require("playwright"),
       };
       uid = "u";
       $("invite").value = "test";
+      credentials=async()=>({key:'test'});
       openRoom = async () => ({
         request: async a=>{
+          if(a.op==='lobby')return {created:true,taken:[]};
           if(a.op==='token')return {uid:101,channel:a.team?'private':'public'};
           writes.push(a.op);
           return {uid:'u'};
         },
         listen(fn){
-          sub=()=>fn(v);
+          sub=()=>fn(structuredClone(v));
           sub();
           return ()=>{};
         },
@@ -137,6 +139,14 @@ const { chromium } = require("playwright"),
       await toggleDevice("team");
       result.team = mode;
       await toggleDevice("camera");
+      result.privateCameraBlocked=!cam;
+      v.Pro.end=0;sub();
+      await toggleDevice("camera");
+      v.members.c={id:202,role:"Con-2",name:"C"};sub();
+      result.cameraKept=!!cam;
+      v.phase=2;sub();
+      await toggleDevice("all");
+      result.outOfTurnBlocked=!mic;
       await leave();
       return { ...result, writes, closed, departed, devices, role: myRole };
     });
@@ -144,7 +154,7 @@ const { chromium } = require("playwright"),
     assert.deepEqual(errors, []);
     assert.deepEqual(result, {
       connections: 2,
-      devices: 3,
+      devices: 3,privateCameraBlocked:true,cameraKept:true,outOfTurnBlocked:true,
       hidden: true,
       display: "04:00",
       mode: "all",
