@@ -112,6 +112,55 @@ dialog p,dialog pre{white-space:pre-wrap;line-height:1.6;margin:12px 0}
 dialog button,#codesBtn{cursor:pointer;background:#215bbd;color:white;padding:9px 14px;border-radius:8px}
 #accessCancel{background:white;color:#283e57}
 .claim-grid button:disabled{opacity:.48;cursor:not-allowed}
+#flowPanel{position:fixed;inset:0;width:100%;z-index:9;background:#f6f8fc;box-shadow:-5px 0 26px #13274219;border-left:1px solid #d7e0ef;display:flex;flex-direction:column;color:#1b2c46;line-height:1.5;overflow:auto}
+#flowPanel header,#flowPanel nav,.flowActions,#flowForm{display:flex;align-items:center;gap:8px;padding:10px 16px}
+#flowPanel header{justify-content:space-between;background:#142b49;color:white;padding-block:14px}
+#flowPanel small{letter-spacing:.1em;font-size:10px;font-weight:650;color:#b6d6fa}
+#flowPanel h2{font-size:19px;font-weight:650}
+#flowPanel button,#flowPanel input,#flowPanel select,#aiBtn,#aiOpt{border:1px solid #ced9e8;border-radius:8px;background:white;color:#234367;padding:7px 10px;font:inherit;font-size:13px;cursor:pointer}
+#flowPanel #flowClose{background:none;border:none;font-size:24px;color:white}
+#flowPanel button:hover{border-color:#568aca}
+#flowPanel button:disabled{cursor:default;opacity:.55}
+#flowPanel #flowStart,#aiBtn,#aiOpt{background:#2053a3;color:white;border:0;font-weight:600}
+#flowPanel #flowStart.on,#aiStop,#aiOpt.on{background:#9e342b}
+#flowPanel nav{padding-block:0;border-bottom:1px solid #dce4ee}
+#flowPanel nav button{border:0;background:transparent;border-radius:0;border-bottom:3px solid transparent}
+#flowPanel nav .current{border-color:#2053a3;font-weight:700}
+#flowNotice,#flowStatus,#flowFoot,#flowPhase{font-size:12px;color:#52637a}
+#flowPhase{margin-left:auto}
+#flowNotice,#flowStatus,#flowFoot{padding:0 16px 7px}
+#flowStatus{color:#155d54;font-weight:600}
+#flowScroll{flex:1;min-height:160px;overflow:auto;padding:14px}
+#flowPanel article{background:#fff;border:1px solid #dfe6ef;border-radius:12px;margin-bottom:10px;padding:12px;overflow-wrap:anywhere}
+#flowPanel h3{font-size:14px;color:#243f68}
+#flowPanel article p{font-size:13px;line-height:1.65;margin-top:6px;white-space:pre-wrap}
+#flowPanel .flowRef{padding:1px 5px;margin-left:4px;color:#1f54a0;background:#eff5ff;border:none;font-size:11px}
+#flowPanel article.focus{box-shadow:inset 0 0 0 2px #477cce}
+#flowPanel #flowNote{min-width:0;flex:1;cursor:text}
+#flowForm{border-top:1px solid #dce4ee}
+#aiDisclosure{flex:1 0 100%;font-size:12px;text-align:center;color:#703b0c;background:#fff4dc;padding:4px}
+.footer:has(#aiDisclosure:not([hidden])){flex-wrap:wrap}
+@media(max-height:560px){#flowPanel>*{flex-shrink:0}}
+.footer .st{min-width:110px}
+@media(min-width:741px) and (max-height:900px){
+ .room:has(#aiDisclosure:not([hidden])) .team{justify-content:safe center;gap:5px;padding:6px;overflow:auto}
+ .room:has(#aiDisclosure:not([hidden])) .team .avatar{width:clamp(58px,9vh,84px);height:clamp(58px,9vh,84px);font-size:26px}
+ .room:has(#aiDisclosure:not([hidden])) .judge-row .debater{display:flex;align-items:center;gap:10px}
+ .room:has(#aiDisclosure:not([hidden])) .judge-row .avatar{width:40px;height:40px;font-size:20px}
+ .room:has(#aiDisclosure:not([hidden])) .judge-row{padding:4px}
+ .room:has(#aiDisclosure:not([hidden])) .center-panel{gap:5px;padding:7px}
+ .room:has(#aiDisclosure:not([hidden])) .timer-num{font-size:42px}
+ .room:has(#aiDisclosure:not([hidden])) .chat-bar{height:102px}
+}
+#flowMatch{background:#142b49;color:white;padding:0 16px 14px}
+#flowTopic{font-size:15px;line-height:1.5;overflow-wrap:anywhere;max-height:68px;overflow:auto}
+#flowClock{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+#flowStage{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#flowStage #flowPhase{margin:0;color:#d5e6ff;font-size:15px}
+#flowSpeaking{font-size:13px;color:#a8ecd5}
+#flowPanel .flowActions{flex-wrap:wrap}
+#flowStamp{margin-left:auto;font-size:12px;color:#52637a}
+@media(min-width:720px){#flowCards{display:grid;grid-template-columns:1fr 1fr;gap:12px}#flowPanel #flowCards article{margin:0}}
 </style>
 </head>
 <body>
@@ -135,6 +184,17 @@ dialog button,#codesBtn{cursor:pointer;background:#215bbd;color:white;padding:9p
   </div>
 </div>
 
+<aside id="flowPanel" hidden aria-label="PF Judge">
+ <header><div><small>PUBLIC FORUM　/　JUDGE</small><h2 id="flowTitle"></h2></div><button id="flowClose" aria-label="Close">×</button></header>
+ <div id="flowMatch"><div id="flowTopic"></div><div id="flowStage"><span id="flowPhase"></span><span id="flowClock"></span></div><div id="flowSpeaking"></div></div>
+ <section class="flowActions"><button id="flowStart"></button><button id="flowRefresh"></button><span id="flowStamp"></span></section>
+ <p id="flowNotice"></p>
+ <p id="flowStatus" role="status"></p>
+ <nav><button id="flowSummary"></button><button id="flowSources"></button></nav>
+ <div id="flowScroll"><div id="flowCards"></div><div id="flowLines" hidden></div></div>
+ <form id="flowForm"><select id="flowSeat" aria-label="Speaker"><option>Pro-1</option><option>Pro-2</option><option>Con-1</option><option>Con-2</option></select><input id="flowNote" maxlength="750" required><button id="flowAdd"></button></form>
+ <div id="flowFoot"></div>
+</aside>
 <div class="room" id="room">
   <div class="topic-bar">
     <div class="topic" id="topicText">等待裁判设置辩题…</div>
@@ -181,6 +241,7 @@ dialog button,#codesBtn{cursor:pointer;background:#215bbd;color:white;padding:9p
     <div class="chat-input"><input id="chatInput" placeholder="发消息…"><button id="chatBtn">发</button></div>
   </div>
   <div class="footer">
+    <div id="aiDisclosure" hidden></div><button id="aiBtn" hidden></button><button id="aiStop" hidden></button><button id="aiOpt" hidden></button>
     <button id="micAllBtn">🎤 全员</button>
     <button id="micTeamBtn">🎤 队内</button>
     <div class="mic-pulse" id="micPulse"><div class="mic-pulse-fill" id="micPulseFill"></div></div>
@@ -193,7 +254,8 @@ dialog button,#codesBtn{cursor:pointer;background:#215bbd;color:white;padding:9p
 </div>
 
 <script>
-var $=function(id){return document.getElementById(id)};
+const flowRoot=document.getElementById('flowPanel');
+var $=function(id){return document.getElementById(id)||(id==='flowPanel'?flowRoot:flowRoot.querySelector('#'+CSS.escape(id)))};
 /* I18N — language system. Default 'en'. */
 var _urlParams=new URLSearchParams(location.search);
 var LANG=_urlParams.get('lang')==='zh'?'zh':'en';
@@ -310,13 +372,14 @@ async function openRoom(code) {
     request(action){
       return new Promise((resolve,reject)=>{
         if(socket.readyState!==WebSocket.OPEN) return reject(disconnected());
-        const id=++sequence;
+        const id=++sequence,aiCall=action.op==="speech"||action.op==="flow";
         const timeout=setTimeout(()=>{
           pending.delete(id);
+          if(aiCall)return reject(Error("ai-timeout"));
           reject(disconnected());
           socket.close();
           if(api===connection&&myRole)recover();
-        },12000);
+        },aiCall?60000:12000);
         pending.set(id,{resolve,reject,timeout,sent:Date.now()});
         socket.send(JSON.stringify({...action,id}));
       });
@@ -420,11 +483,241 @@ $('codesBtn').onclick=async()=>{
  }catch(e){fail(e)}
 };
 $('codesDialog').onclose=()=>{$('codesText').textContent=''};
+// Judge-only flow. Audio buffers live only until a short utterance is submitted.
+const captures=new Map(),pendingPublic=[];
+let transcript=[],flowReport={},flowSerial=0,flowBusy=false,flowTimer,flowUpdated=0,flowVersion=0,flowError='',flowInFlight=0;
+const flowOn=()=>myRole==='Judge'&&!!uid&&view?.ai===uid;
+const clipOK=key=>flowOn()&&!recovering&&!prep()&&view.members[key]?.consent===view.aiRun&&allowed(view.members[key]?.role);
+let judgeWindow=null;
+function parkFlow(win){
+ if(win!==judgeWindow)return;
+ judgeWindow=null;
+ flowRoot.hidden=true;
+ document.body.appendChild(flowRoot);
+}
+function flowPanel(open){
+ if(!open){
+   const win=judgeWindow;
+   if(win){parkFlow(win);if(!win.closed)win.close()}
+   return;
+ }
+ if(judgeWindow&&!judgeWindow.closed){judgeWindow.focus();return}
+ const width=Math.min(620,screen.availWidth),height=Math.min(860,screen.availHeight);
+ const win=window.open('','_blank','popup=yes,resizable=yes,scrollbars=yes,width='+width+',height='+height);
+ if(!win){statusLine(tr('Allow pop-ups for this site and click Judge AI again.','请允许此网站打开弹窗，再点一次裁判 AI。'),true);return}
+ judgeWindow=win;
+ win.opener=null;
+ const doc=win.document;
+ doc.documentElement.lang=LANG;
+ doc.title=tr('PF Debate · Judge AI','PF 辩论 · 裁判 AI');
+ doc.head.append(document.querySelector('style').cloneNode(true));
+ doc.body.appendChild(flowRoot);
+ flowRoot.hidden=false;
+ win.addEventListener('pagehide',()=>parkFlow(win),{once:true});
+ drawFlow();paintReport();monitorRoom();win.focus();
+}
+function monitorRoom(){
+ if(!judgeWindow||!view||myRole!=='Judge')return;
+ if(judgeWindow.closed){parkFlow(judgeWindow);return}
+ const side=view.Pro.end?'Pro':view.Con.end?'Con':'';
+ const clock=side?view[side]:view.timer;
+ $('flowClock').textContent=fmt(left(clock));
+ $('flowTopic').textContent=view.topic||t('waitingTopic');
+ $('flowPhase').textContent=side?side+' · '+tr('Prep','准备时间'):view.phase+' / 11 · '+phaseName(PHASES[view.phase-1]);
+ const speaking=Array.from(captures.values()).filter(c=>c.track.isPlaying&&c.track.getVolumeLevel()>.01).map(c=>c.role);
+ const scheduled=PHASES[view.phase-1].pub.join(' · ');
+ $('flowSpeaking').textContent=recovering?tr('Room reconnecting','主窗口重连中'):side?tr('Private prep · capture paused','队内准备 · 暂停采集'):speaking.length?tr('Speaking · ','正在发言 · ')+speaking.join(' · '):tr('Scheduled · ','本阶段发言 · ')+scheduled;
+}
+function tabFlow(sources){
+ $('flowCards').hidden=sources;$('flowLines').hidden=!sources;
+ $('flowSources').classList.toggle('current',sources);$('flowSummary').classList.toggle('current',!sources);
+ $('flowScroll').scrollTop=0;
+}
+function flowElement(tag,text){
+ const el=document.createElement(tag);el.textContent=text;return el;
+}
+function drawFlow(){
+ const host=myRole==='Judge',live=!!view?.ai,yes=live&&view.members[uid]?.consent===view.aiRun;
+ $('aiStop').hidden=!host||!live;$('aiStop').textContent=tr('Stop AI','停止 AI');
+ $('aiBtn').hidden=!host;$('aiOpt').hidden=!teamRole()||!live;
+ $('aiBtn').textContent=(live?'● ':'')+tr('PF Judge AI ↗','裁判 AI ↗');
+ $('aiDisclosure').hidden=!live;
+ $('aiDisclosure').textContent=live?tr('Judge AI on · Cloudflare processes consenting speakers’ public audio only.','裁判 AI 已开启 · Cloudflare 仅处理同意者的全场发言。'):'';
+ $('aiOpt').textContent=yes?tr('Withdraw consent','撤回转写同意'):tr('Allow my public speech','同意转写我的全场发言');
+ $('aiOpt').classList.toggle('on',yes);
+ if(!host)return;
+ $('flowTitle').textContent=tr('Live debate flow','实时辩论记录');
+ $('flowStart').textContent=live?tr('Stop AI','停止 AI'):tr('Start AI','开启 AI');
+ $('flowStart').classList.toggle('on',live);
+ $('flowRefresh').textContent=flowBusy?tr('Analyzing…','分析中…'):tr('Analyze now','立即分析');
+ $('flowRefresh').disabled=flowBusy||!live||!transcript.length||recovering;
+ monitorRoom();
+ $('flowNotice').textContent=tr('Uses Cloudflare AI quota. Only consenting public speakers. No team audio. AI continues when closed. Use Stop AI to end.','使用 Cloudflare AI 额度。仅转写同意者的全场发言，排除队内语音。关闭弹窗后继续运行。');
+ const accepted=Object.values(view.members).filter(x=>live&&x.consent===view.aiRun).map(x=>x.role);
+ $('flowStatus').textContent=flowError||(recovering?tr('Reconnecting','重连中'):!live?tr('Off · judge only','未开启 · 仅裁判可见'):prep()?tr('Paused during prep','准备期间暂停转写'):
+   (accepted.length?tr('Opted in · ','已同意 · ')+accepted.join(', '):tr('Waiting for speaker consent','等待辩手同意'))+(flowInFlight?tr(' · Transcribing',' · 正在转写'):captures.size?tr(' · Listening',' · 正在接收发言'):''));
+ $('flowSummary').textContent=tr('Flow','分析');
+ $('flowSources').textContent=tr('Segments ','发言片段 ')+transcript.length;
+ $('flowNote').placeholder=tr('Add public speech notes','补充全场发言笔记');
+ $('flowAdd').textContent=tr('Add','添加');
+ $('flowForm').hidden=!live;
+ $('flowFoot').textContent=tr('Verify against the speech. Notes clear on reset, reload or exit.','请核对原话。重置、刷新或退出将清除记录。');
+}
+function paintReport(){
+ const box=$('flowCards');box.replaceChildren();
+ for(const [key,label] of [['pro',tr('Pro · case & rebuttal','正方 · 立论与反驳')],['con',tr('Con · case & rebuttal','反方 · 立论与反驳')],['clash',tr('Clash · disputed links','Clash · 核心交锋')],['weigh',tr('Impact weighing','Weighing · 影响权衡')]]){
+   const card=document.createElement('article'),h=flowElement('h3',label);
+   if(key==='pro'||key==='con')h.style.color=key==='pro'?'#2057ae':'#b1372b';
+   card.append(h);
+   const findings=flowReport[key]||[];
+   if(!findings.length)card.append(flowElement('p',tr('Not enough evidence yet.','暂无足够发言依据。')));
+   for(const item of findings){
+     const p=flowElement('p',item.text);
+     for(const id of item.refs){
+       const b=flowElement('button','#'+id);b.className='flowRef';
+       b.onclick=()=>{tabFlow(true);$('flowLines').querySelector('.focus')?.classList.remove('focus');
+         const el=$('clip-'+id);el?.classList.add('focus');el?.scrollIntoView({block:'center'})};
+       p.append(b);
+     }
+     card.append(p);
+     if(key==='clash'){
+       for(const [field,title] of [['proLink',tr('Pro','正方')],['conReply',tr('Con','反方')],['open',tr('Unresolved','待核对')]]){
+         if(!item[field])continue;
+         const detail=document.createElement('p');
+         detail.append(flowElement('strong',title+' · '),item[field]);card.append(detail);
+       }
+     }
+   }
+   box.append(card);
+ }
+}
+function showFlowError(e){
+ flowError=e.message==='rate'?tr('Quota reached. Retry in a minute.','已达频率限制，请稍后重试。'):tr('AI unavailable. Check missing lines and add notes.','AI 暂时不可用，请检查遗漏并补充笔记。');
+ drawFlow();
+}
+function queueFlow(){
+ if(!flowOn()||flowBusy||flowTimer||!transcript.length)return;
+ flowTimer=setTimeout(analyzeFlow,Math.max(2000,flowUpdated+40000-Date.now()));
+}
+async function analyzeFlow(){
+ clearTimeout(flowTimer);flowTimer=null;
+ if(!flowOn()||flowBusy||!transcript.length||recovering)return;
+ const ver=flowVersion,n=transcript.length;
+ flowBusy=true;flowUpdated=Date.now();flowError='';drawFlow();
+ try{
+   const lines=transcript.slice(-250).map(({id,role,phase,text,manual})=>({id,role,phase,text,manual}));
+   while(JSON.stringify(lines).length>76000)lines.splice(1,1);
+   if(lines.length<transcript.length)flowError=tr('Long round · partial transcript in this analysis.','发言较长，本次分析仅覆盖部分片段。');
+   const data=await api.request({op:'flow',lines,run:view.aiRun,epoch:view.epoch,zh:LANG==='zh'});
+   if(ver!==flowVersion)return;
+   flowReport=data;$('flowStamp').textContent=tr('Updated ','已更新 ')+new Date().toLocaleTimeString([],{hour12:false});paintReport();
+ }catch(e){if(ver===flowVersion)showFlowError(e)}
+ finally{if(ver===flowVersion){flowBusy=false;drawFlow();if(transcript.length>n)queueFlow()}}
+}
+function addClip(line){
+ if(!flowOn()||!line.text)return;
+ transcript.push(line);transcript.sort((a,b)=>a.id-b.id);
+ const el=document.createElement('article');el.id='clip-'+line.id;
+ el.append(flowElement('h3','#'+line.id+' · '+line.role+' · '+phaseName(PHASES[line.phase-1])+' · '+line.time+(line.manual?tr(' · Note',' · 笔记'):'')),flowElement('p',line.text));
+ $('flowLines').insertBefore(el,$('flowLines').children[transcript.length-transcript.indexOf(line)-1]||null);
+ drawFlow();queueFlow();
+}
+function wav64(frames,rate,length){
+ const src=new Float32Array(length);let offset=0;
+ for(const part of frames){src.set(part,offset);offset+=part.length}
+ const step=rate/16000,n=Math.floor(length/step),bytes=new Uint8Array(44+n*2),d=new DataView(bytes.buffer);
+ const ascii=(o,s)=>bytes.set(new TextEncoder().encode(s),o);
+ ascii(0,'RIFF');d.setUint32(4,36+n*2,true);ascii(8,'WAVEfmt ');d.setUint32(16,16,true);
+ d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,16000,true);d.setUint32(28,32000,true);
+ d.setUint16(32,2,true);d.setUint16(34,16,true);ascii(36,'data');d.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++){
+   const start=Math.floor(i*step),end=Math.max(start+1,Math.floor((i+1)*step));let total=0;
+   for(let j=start;j<end;j++)total+=src[j];
+   d.setInt16(44+2*i,Math.max(-1,Math.min(1,total/(end-start)))*32767,true);
+ }
+ let bin='';for(let i=0;i<bytes.length;i+=16384)bin+=String.fromCharCode(...bytes.subarray(i,i+16384));
+ return btoa(bin);
+}
+async function flushClip(c){
+ const {parts,rate,size,voiced,time}=c;
+ c.parts=[];c.size=c.voiced=c.quiet=0;
+ if(!flowOn()||recovering||view.members[c.key]?.consent!==view.aiRun||!rate||voiced<rate*.22||size<rate*.45)return;
+ // Only pre-prep public frames can reach here. Never attach a capture during prep.
+ if(prep()){pendingPublic.push({...c,track:null,parts,size,voiced});return}
+ const ver=flowVersion,id=++flowSerial;
+ flowInFlight++;drawFlow();
+ try{
+   const result=await api.request({op:'speech',speaker:c.key,run:view.aiRun,epoch:view.epoch,audio:wav64(parts,rate,size)});
+   if(ver===flowVersion&&view?.members[c.key]?.consent===view.aiRun)addClip({id,role:c.role,phase:c.phase,time,text:result.text});
+ }catch(e){if(ver===flowVersion&&e.message!=='denied')showFlowError(e)}
+ finally{if(ver===flowVersion){flowInFlight--;drawFlow()}}
+}
+function detachFlow(c,finish){
+ captures.delete(c.track);
+ try{c.track.setAudioFrameCallback(null)}catch{}
+ if(finish)flushClip(c);
+}
+function syncFlow(){
+ const wanted=new Map();
+ for(let i=pendingPublic.length-1;i>=0;i--){
+   const c=pendingPublic[i];
+   if(!flowOn()||view.members[c.key]?.consent!==view.aiRun)pendingPublic.splice(i,1);
+   else if(!prep()&&!recovering){pendingPublic.splice(i,1);flushClip(c)}
+ }
+ if(flowOn()&&!recovering&&!prep()){
+   for(const x of media)if(!x.team&&active(x))for(const u of x.client.remoteUsers){
+     const role=roles.slice(0,4).find(r=>seats[r]?.id===u.uid),key=seats[role]?.key;
+     if(key&&u.audioTrack&&u.hasAudio!==false&&clipOK(key))wanted.set(u.audioTrack,{role,key});
+   }
+ }
+ for(const c of captures.values())if(!wanted.has(c.track)||c.phase!==view.phase)detachFlow(c,true);
+ for(const [track,meta] of wanted)if(!captures.has(track)){
+   const c={...meta,track,phase:view.phase,parts:[],size:0,voiced:0,quiet:0};
+   captures.set(track,c);
+   try{track.setAudioFrameCallback(buffer=>{
+     if(captures.get(track)!==c||!clipOK(c.key)||c.phase!==view.phase)return;
+     const samples=buffer.getChannelData(0);c.rate=buffer.sampleRate;
+     let energy=0;for(const v of samples)energy+=v*v;
+     if(energy/samples.length>0.000009){c.voiced+=samples.length;c.quiet=0}else c.quiet+=samples.length;
+     if(!c.size)c.time=new Date().toLocaleTimeString([], {hour12:false});
+     c.parts.push(samples.slice());c.size+=samples.length;
+     if(c.size>=c.rate*11||(c.size>=c.rate*4&&c.quiet>c.rate*.55))flushClip(c);
+   },4096)}catch(e){captures.delete(track);showFlowError(e)}
+ }
+ drawFlow();
+}
+function clearFlow(erase){
+ for(const c of captures.values())detachFlow(c,false);
+ pendingPublic.length=0;flowVersion++;flowBusy=false;flowInFlight=0;flowError='';flowUpdated=0;
+ clearTimeout(flowTimer);flowTimer=null;
+ if(erase){
+   transcript=[];flowReport={};flowSerial=0;
+   $('flowStamp').textContent='';$('flowNote').value='';$('flowLines').replaceChildren();paintReport();tabFlow(false);flowPanel(false);
+ }
+}
+$('aiBtn').onclick=()=>{if(myRole==='Judge'){flowPanel(true)}};
+$('flowClose').onclick=()=>flowPanel(false);
+$('aiStop').onclick=()=>command('assistant',{value:false}).catch(fail);
+$('flowStart').onclick=()=>command('assistant',{value:!flowOn()}).catch(fail);
+$('aiOpt').onclick=()=>command('consent',{run:view.aiRun,value:view.members[uid]?.consent!==view.aiRun}).catch(fail);
+$('flowRefresh').onclick=analyzeFlow;
+$('flowSummary').onclick=()=>tabFlow(false);
+$('flowSources').onclick=()=>tabFlow(true);
+$('flowForm').onsubmit=e=>{
+ e.preventDefault();const text=$('flowNote').value.trim();
+ if(!text||!flowOn())return;
+ addClip({id:++flowSerial,role:$('flowSeat').value,phase:view.phase,text,manual:true,time:new Date().toLocaleTimeString([],{hour12:false})});
+ $('flowNote').value='';tabFlow(true);
+};
+tabFlow(false);
+
 function watch(gen){
  unsubscribe=api.listen(v=>{
    if(gen!==generation)return;
    if(!v?.members?.[uid]){leave(false);return}
    const wasPrep=prep(),oldEpoch=view?.epoch;
+   if(view&&view.epoch!==v.epoch)clearFlow(true);
+   else if(view&&view.aiRun!==v.aiRun)clearFlow(false);
    view=v;
    if(oldEpoch!==undefined&&v.epoch!==oldEpoch){
      $('codesDialog').close();$('chatInput').value=$('topicInput').value='';
@@ -432,7 +725,7 @@ function watch(gen){
    if(wasPrep!==prep()||(mode==='all'&&!allowed(myRole)))stopMic();
    if(prep()&&cam)stopCamera();
    render();
-   syncMedia();
+   syncMedia();syncFlow();
  });
 }
 async function recover(){
@@ -440,7 +733,7 @@ async function recover(){
  recovering=true;
  const gen=generation;
  unsubscribe?.();api?.close();api=null;
- stopMic();stopCamera();filterPlayback();
+ stopMic();stopCamera();filterPlayback();syncFlow();
  statusLine(tr('Reconnecting…','正在恢复连接…'));
  for(const delay of [300,800,1600,3000,5000,8000,10000,12000]){
    await new Promise(r=>setTimeout(r,delay));
@@ -538,6 +831,7 @@ function render(){
 }
 function drawClock(){
  if(!view)return;
+ monitorRoom();
  if(api?.interrupted&&!recovering){recover();return}
  const v=view,sec=left(v.timer);
  $('timerNum').textContent=fmt(sec);$('timerNum').className='timer-num'+(sec<=30?' warn':'')+(sec===0?' done':'');
@@ -649,7 +943,7 @@ async function replaceChannel(team,key,attempt=0){
  const client=AgoraRTC.createClient({mode:'rtc',codec:'vp8'});
  const x={client,team,key,ready:false,attempt};
  media=media.filter(y=>y!==old);media.push(x);media.sort((a,b)=>Number(a.team)-Number(b.team));
- if(old)await retire(old);
+ if(old){syncFlow();await retire(old)}
  // Coalesce team roster changes before asking Agora to join a transient channel.
  if(team&&old)await new Promise(r=>setTimeout(r,350));
  if(!active(x))return;
@@ -679,10 +973,13 @@ async function replaceChannel(team,key,attempt=0){
    if(!active(x)||!roles.some(r=>seats[r]?.id===user.uid)||!['audio','video'].includes(type)||(team&&type==='video'))return;
    try{
      await client.subscribe(user,type);
-     if(active(x))filterPlayback();
+     if(active(x)){filterPlayback();syncFlow()}
    }catch(e){if(active(x)&&user[type==='audio'?'hasAudio':'hasVideo'])fail(e)}
  });
- client.on('user-unpublished',(u,type)=>{if(type==='video'&&active(x)){videoBox(u.uid)?.replaceChildren();render()}});
+ client.on('user-unpublished',(u,type)=>{if(type==='audio'&&active(x)&&!team){
+   for(const c of captures.values())if(seats[c.role]?.id===u.uid)detachFlow(c,true);
+   drawFlow();
+ }if(type==='video'&&active(x)){videoBox(u.uid)?.replaceChildren();render()}});
  try{
    const t=await ticket();if(!active(x))return;
    x.channel=t.channel;
@@ -743,7 +1040,7 @@ $('micTeamBtn').onclick=()=>toggleDevice('team');
 $('camBtn').onclick=()=>toggleDevice('camera');
 async function leave(release=true,error=null){
  if(!myRole)return;
- generation++;recovering=false;resumeKey="";$('codesDialog').close();clearInterval(heartbeat);clearInterval(tick);unsubscribe?.();unsubscribe=null;
+ clearFlow(true);generation++;recovering=false;resumeKey="";$('codesDialog').close();clearInterval(heartbeat);clearInterval(tick);unsubscribe?.();unsubscribe=null;
  const session=api;
  const request=release&&api?command('leave').catch(e=>{error=e}):Promise.resolve();
  api=null;

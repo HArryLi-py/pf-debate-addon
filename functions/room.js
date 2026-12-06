@@ -19,7 +19,7 @@ function reset(v) {
     Con: clock(180000),
     auto: false,
     grants: {},
-    chat: [], topic: "",
+    chat: [], topic: "", ai: "", aiRun: 0,
     epoch: (v.epoch || 0) + 1,
     revision: (v.revision || 0) + 1,
   });
@@ -54,6 +54,7 @@ function apply(root, uid, a, now) {
       delete v.members[key];
       delete v.grants[key];
     }
+  if(v.ai && !v.members[v.ai])v.ai="";
   settle(v, now);
   const m = v.members[uid];
   if (a.op === "join") {
@@ -87,12 +88,25 @@ function apply(root, uid, a, now) {
   check(m, "expired");
   const judge = m.role === "Judge";
   if (a.op === "leave") {
+    if(v.ai===uid)v.ai="";
     delete v.members[uid];
     delete v.grants[uid];
     return root;
   }
   m.until = now + 90000;
   if (a.op === "heartbeat" || a.op === "tick") return root;
+  if(a.op==="assistant"){
+    check(judge && typeof a.value==="boolean");
+    v.ai=a.value?uid:"";
+    v.aiRun=(v.aiRun||0)+1;
+    for(const x of Object.values(v.members))delete x.consent;
+    return root;
+  }
+  if(a.op==="consent"){
+    check(v.ai && a.run===v.aiRun && sides.includes(m.role.split("-")[0]) && typeof a.value==="boolean");
+    m.consent=a.value?v.aiRun:0;
+    return root;
+  }
   if (a.op === "chat") {
     const text = String(a.text || "").trim();
     check(text && text.length <= 1000, "message");

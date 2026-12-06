@@ -1,3 +1,4 @@
+import {checkFlow,infer} from "./flow.mjs";
 import { DurableObject } from "cloudflare:workers";
 import rtc from "agora-token/src/RtcTokenBuilder2.js";
 import roomLogic from "./room.js";
@@ -72,8 +73,8 @@ export class DebateRoom extends DurableObject {
     return {appId, channel:r.channel, uid:r.id, token};
   }
 
-  webSocketMessage(ws, raw) {
-    if (typeof raw !== "string" || raw.length > 8192) return ws.close(1009,"size");
+  async webSocketMessage(ws, raw) {
+    if (typeof raw !== "string" || raw.length > 550000) return ws.close(1009,"size");
     const session = ws.deserializeAttachment();
     let {uid} = session;
     const now = Date.now();
@@ -85,7 +86,26 @@ export class DebateRoom extends DurableObject {
       const action = JSON.parse(raw);
       if (!Number.isSafeInteger(action.id)) throw Error("invalid");
       id = action.id;
+      if(raw.length>8192 && action.op!=="speech" && action.op!=="flow")throw Error("invalid");
       const root = this.read();
+      if(action.op==="speech"||action.op==="flow"){
+        checkFlow(root.view,uid,action,now);
+        const audio=action.op==="speech";
+        requireAccess(audio||raw.length<85000);
+        const quota=root.aiUsage||={since:now,speech:0,flow:0};
+        if(now-quota.since>=60000){quota.since=now;quota.speech=quota.flow=0}
+        requireAccess(++quota[action.op]<=(audio?30:4),"rate");
+        this.save(root,false);
+        let data;
+        try{data=await infer(this.env.AI,root.view,action)}
+        catch{throw Error("ai-unavailable")}
+        // A prep transition may occur during inference. The input was already
+        // authenticated before prep. Still recheck the run, seat and consent.
+        checkFlow(this.read().view,uid,action,Date.now(),true);
+        requireAccess(ws.deserializeAttachment().uid===uid);
+        ws.send(JSON.stringify({id,data}));
+        return;
+      }
       if (action.op === "lobby") {
         const taken = root.secure ? Object.values(root.view.members).filter(m=>m.until>now).map(m=>m.role).filter(r=>r!=="Audience") : [];
         ws.send(JSON.stringify({id,now,data:{created:!!root.secure,taken}}));
@@ -161,7 +181,7 @@ export class DebateRoom extends DurableObject {
       }
       ws.send(JSON.stringify({id,now,data}));
     } catch (error) {
-      const known = ["owner-required","team-key","rate","seat-taken","already-joined","denied","judge-key","full","expired","stale","running","phase","exhausted","message","media-unconfigured"];
+      const known = ["ai-unavailable","owner-required","team-key","rate","seat-taken","already-joined","denied","judge-key","full","expired","stale","running","phase","exhausted","message","media-unconfigured"];
       ws.send(JSON.stringify({id,error:known.includes(error.message)?error.message:"invalid"}));
     }
   }

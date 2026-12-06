@@ -23,6 +23,7 @@
       ]
     }
   ],
+  "ai": {"binding":"AI"},
   "vars": {
     "SITE_ORIGIN": "https://harryli-py.github.io",
     "OWNER_DIGEST": "28caa2e0fb6d6940737f3c5f542cec2386aeac83b620199ff846d0bf0b130d19"

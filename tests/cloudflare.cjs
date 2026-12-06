@@ -56,6 +56,27 @@ async function run(){
   assert.equal(p.view.judge,undefined);
   await assert.rejects(q.send('reset'),/denied/);
   await assert.rejects(q.send('token',{team:true}),/denied/);
+  await assert.rejects(q.send('assistant',{value:true}),/denied/);
+  await j.send('assistant',{value:true});
+  const run=j.view.aiRun,epoch=j.view.epoch,speaker=contested.find(x=>x.status==='fulfilled').value.uid;
+  const sample={run,epoch,speaker,audio:'UklGRg=='};
+  await assert.rejects(j.send('speech',sample),/denied/);
+  await p.send('consent',{value:true,run});
+  await assert.rejects(q.send('speech',sample),/denied/);
+  if(process.env.PF_AI_SAMPLE){
+    const audio=require('fs').readFileSync(process.env.PF_AI_SAMPLE).toString('base64');
+    const {text}=await j.send('speech',{...sample,audio});
+    assert.match(text,/bus|school|attendance/i);
+    const lines=[{id:1,role:'Pro-1',phase:1,text},{id:2,role:'Con-1',phase:2,text:'Free fares do not improve attendance. Rural students have no bus route, so adding routes matters more than changing prices.'}];
+    const summary=await j.send('flow',{lines,run,epoch,zh:true});
+    assert.ok(summary.pro.length && summary.con.length && summary.clash.length);
+    assert.match(summary.clash[0].text,/[^\x00-\x7F]/);
+    console.log('AI sample',text,summary.clash[0]);
+    assert.ok(!JSON.stringify(j.view).includes(text));
+  }
+  await p.send('consent',{value:false,run});
+  await assert.rejects(j.send('speech',sample),/denied/);
+  await j.send('assistant',{value:false});
   await j.send('next');
   await until(()=>q.view.phase===2);
   await j.send('prep',{side:'Pro'});
@@ -89,7 +110,7 @@ async function run(){
   await j.send('leave');
   console.log('PASS: concurrent claims, permissions, clocks, chat, media isolation, disconnect, reclaim, reset');
 }
-const timer=setTimeout(()=>{console.error('Timed out');process.exit(1)},50000);
+const timer=setTimeout(()=>{console.error('Timed out');process.exit(1)},95000);
 run().catch(e=>{console.error(e.message);process.exitCode=1}).finally(()=>{
   clearTimeout(timer);
   clients.forEach(s=>s.terminate());
