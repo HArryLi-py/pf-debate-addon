@@ -9,7 +9,7 @@
 (function(){var U=['https://download.agora.io/sdk/release/AgoraRTC_N-4.21.0.js','https://cdn.jsdelivr.net/npm/agora-rtc-sdk-ng@4.24.9/dist/AgoraRTC_N-production.js','https://unpkg.com/agora-rtc-sdk-ng@4.24.9/dist/AgoraRTC_N-production.js'];
 function t(i){if(i>=U.length){window._af=true;return}var s=document.createElement('script');s.src=U[i];s.onload=function(){window._al=true};s.onerror=function(){s.remove();t(i+1)};document.head.appendChild(s)}t(0)})();
 </script>
-<script src="firebase-config.js"></script>
+
 <style>
 :root{
   --accent:#1a73e8;--accent-2:#1557b0;--accent-soft:rgba(26,115,232,.12);
@@ -182,8 +182,8 @@ var $=function(id){return document.getElementById(id)};
 var _urlParams=new URLSearchParams(location.search);
 var LANG=_urlParams.get('lang')==='zh'?'zh':'en';
 var I18N={
-  en:{profile:'Profile',yourName:'Your name',avatarUrl:'Avatar URL (optional)',loading:'Loading…',resetSeats:'Reset round',connectFb:'Connect Firebase',fbNeeded:'Firebase URL required — paste below',connecting:'Connecting…',fbConnected:'Firebase connected ✓ — Enter name and pick side',fbFailed:'Firebase failed: ',fbPrompt:'https://your-project.firebaseio.com',waitingTopic:'Waiting for judge to set topic…',vs:'Pro ◀ vs ▶ Con',room:'Room',waitingStart:'Waiting to start',current:'Current: ',speaking:'Speaking: ',chat:'Chat',typeMsg:'Type a message…',send:'Send',micAll:'🎤 All',micTeam:'🎤 Team',cam:'📹 Camera',switchSeat:'🔄 Switch',sim4:'👥 Sim 4',leave:'Leave',ready:'Ready',joined:'Joined ✓ — click mic to speak',joining:'Joining audio…',sdkNotLoaded:'Agora SDK not loaded — schedule/timer/chat work, no voice',joinFailed:'Join failed: ',noPerm:'No control permission (Judge hasn\'t granted)',audienceNoCam:'Audience can\'t use camera',permPanel:'Controls (managed by Judge)',topicInput:'Debate topic',nextSide:'Next: Choose side →',chooseSide:'Choose Side',pro:'Pro',con:'Con',judge:'Judge',audience:'Audience',proSelect:'Pro — Select Debater',conSelect:'Con — Select Debater',back:'← Back',seatTaken:'Seat taken — click Reset round',seatOccupied:'Seat occupied',fbWriteFail:'Firebase write failed: ',proPrepStart:'Pro Prep started',conPrepStart:'Con Prep started',prepStopped:'Prep stopped',leftRoom:'Left room — you can close this page',micAllOn:'🔇 All Mute',micTeamOn:'🔇 Team Mute',proPrep:'Pro Prep',conPrep:'Con Prep',stopPrep:'⏹ Stop Prep',autoAdv:'🔗 Auto',autoAdvOn:'🔗 ✓',firstSpk:'First Speaker',secondSpk:'Second Speaker',debater1:'First Speaker',debater2:'Second Speaker',empty:'Empty',seatClaimed:'Seat claimed',volReady:'Volume ready',volFailed:'Volume detection failed: ',simDone:'Simulated 4 debaters ✓',seatsReset:'Seats + timer + Prep reset ✓',fbNotConn:'Firebase not connected',resetClaim:'Switch seat — reselect',seatOccupiedMsg:'Seat "{role}" is occupied. Click Reset round to clear old data and retry.',seatSpeaking:'🔊 Speaking',seatMuted:'🔇 Muted',controlShort:'Controls ',remaining:'remaining',proRemaining:'Pro remaining ',conRemaining:'Con remaining ',camOff:'📹 Cam Off',camOn:'📹 Cam On',camOnOk:'Camera on ✓',camFailed:'Camera failed: ',simConfirm:'Real debaters are seated. Simulation will overwrite their seat data. Continue?',simTag:' (sim)',simName1:'Alice',simName2:'Bob',simName3:'Carol',simName4:'Dave'},
-  zh:{profile:'个人资料',yourName:'你的名字',avatarUrl:'头像 URL（可选，留空用首字母）',loading:'加载中…',resetSeats:'重置本轮',connectFb:'连接 Firebase',fbNeeded:'需要 Firebase URL — 在下面粘贴（只需一次）',connecting:'连接 Firebase…',fbConnected:'Firebase 已连 ✓ — 填名字选阵营',fbFailed:'Firebase 失败: ',fbPrompt:'https://你的项目.firebaseio.com',waitingTopic:'等待裁判设置辩题…',vs:'Pro 正方 ◀ vs ▶ Con 反方',room:'房间',waitingStart:'等待开始',current:'当前: ',speaking:'开麦: ',chat:'聊天',typeMsg:'发消息…',send:'发',micAll:'🎤 全员',micTeam:'🎤 队内',cam:'📹 摄像',switchSeat:'🔄 换座位',sim4:'👥 模拟4人',leave:'离开',ready:'Ready',joined:'已加入 ✓ — 点 🎤 开麦说话',joining:'加入音频…',sdkNotLoaded:'Agora SDK 没加载 — 赛程/计时/聊天可用，无语音',joinFailed:'加入失败: ',noPerm:'没有操控权限（主持人没给你）',audienceNoCam:'观众不能开摄像头',permPanel:'操控权限（主持人/Judge 管理）',topicInput:'辩题',nextSide:'下一步：选阵营 →',chooseSide:'选择阵营',pro:'正方 Pro',con:'反方 Con',judge:'裁判 Judge',audience:'观众 Audience',proSelect:'正方 — 选辩手',conSelect:'反方 — 选辩手',back:'← 返回',seatTaken:'席位被占了，点"重置席位"再试',seatOccupied:'席位已占用',fbWriteFail:'Firebase 写入失败: ',proPrepStart:'正方 Prep 已开始',conPrepStart:'反方 Prep 已开始',prepStopped:'Prep 已停止',leftRoom:'已离开房间 — 可手动关闭此页面',micAllOn:'🔇 全员静',micTeamOn:'🔇 队内静',proPrep:'正方 Prep',conPrep:'反方 Prep',stopPrep:'⏹ 停止 Prep',autoAdv:'🔗 连续',autoAdvOn:'🔗 ✓',firstSpk:'一辩',secondSpk:'二辩',debater1:'一辩',debater2:'二辩',empty:'空',seatClaimed:'席位已占',volReady:'音量检测就绪',volFailed:'音量检测失败: ',simDone:'已模拟4人 ✓',seatsReset:'席位+计时器+Prep 已重置 ✓',fbNotConn:'Firebase 没连',resetClaim:'换座位 — 重新选择',seatOccupiedMsg:'席位 "{role}" 已被占用。点下方"重置席位"清掉旧数据再选。',seatSpeaking:'🔊 发言中',seatMuted:'🔇 静音',controlShort:'操控 ',remaining:'剩余',proRemaining:'正方剩余 ',conRemaining:'反方剩余 ',camOff:'📹 关摄像',camOn:'📹 开摄像',camOnOk:'摄像头已开 ✓',camFailed:'摄像头失败: ',simConfirm:'已有真实辩手入座，模拟会覆盖其席位数据，确定？',simTag:'(模拟)',simName1:'张三',simName2:'李四',simName3:'王五',simName4:'赵六'}
+  en:{profile:'Profile',yourName:'Your name',avatarUrl:'Avatar URL (optional)',loading:'Loading…',resetSeats:'Reset round',waitingTopic:'Waiting for judge to set topic…',vs:'Pro ◀ vs ▶ Con',room:'Room',waitingStart:'Waiting to start',current:'Current: ',speaking:'Speaking: ',chat:'Chat',typeMsg:'Type a message…',send:'Send',micAll:'🎤 All',micTeam:'🎤 Team',cam:'📹 Camera',switchSeat:'🔄 Switch',sim4:'👥 Sim 4',leave:'Leave',ready:'Ready',joined:'Joined ✓ — click mic to speak',joining:'Joining audio…',sdkNotLoaded:'Agora SDK not loaded — schedule/timer/chat work, no voice',joinFailed:'Join failed: ',noPerm:'No control permission (Judge hasn\'t granted)',audienceNoCam:'Audience can\'t use camera',permPanel:'Controls (managed by Judge)',topicInput:'Debate topic',nextSide:'Next: Choose side →',chooseSide:'Choose Side',pro:'Pro',con:'Con',judge:'Judge',audience:'Audience',proSelect:'Pro — Select Debater',conSelect:'Con — Select Debater',back:'← Back',seatTaken:'Seat taken — click Reset round',seatOccupied:'Seat occupied',fbWriteFail:'Firebase write failed: ',proPrepStart:'Pro Prep started',conPrepStart:'Con Prep started',prepStopped:'Prep stopped',leftRoom:'Left room — you can close this page',micAllOn:'🔇 All Mute',micTeamOn:'🔇 Team Mute',proPrep:'Pro Prep',conPrep:'Con Prep',stopPrep:'⏹ Stop Prep',autoAdv:'🔗 Auto',autoAdvOn:'🔗 ✓',firstSpk:'First Speaker',secondSpk:'Second Speaker',debater1:'First Speaker',debater2:'Second Speaker',empty:'Empty',seatClaimed:'Seat claimed',volReady:'Volume ready',volFailed:'Volume detection failed: ',simDone:'Simulated 4 debaters ✓',seatsReset:'Seats + timer + Prep reset ✓',resetClaim:'Switch seat — reselect',seatOccupiedMsg:'Seat "{role}" is occupied. Click Reset round to clear old data and retry.',seatSpeaking:'🔊 Speaking',seatMuted:'🔇 Muted',controlShort:'Controls ',remaining:'remaining',proRemaining:'Pro remaining ',conRemaining:'Con remaining ',camOff:'📹 Cam Off',camOn:'📹 Cam On',camOnOk:'Camera on ✓',camFailed:'Camera failed: ',simConfirm:'Real debaters are seated. Simulation will overwrite their seat data. Continue?',simTag:' (sim)',simName1:'Alice',simName2:'Bob',simName3:'Carol',simName4:'Dave'},
+  zh:{profile:'个人资料',yourName:'你的名字',avatarUrl:'头像 URL（可选，留空用首字母）',loading:'加载中…',resetSeats:'重置本轮',waitingTopic:'等待裁判设置辩题…',vs:'Pro 正方 ◀ vs ▶ Con 反方',room:'房间',waitingStart:'等待开始',current:'当前: ',speaking:'开麦: ',chat:'聊天',typeMsg:'发消息…',send:'发',micAll:'🎤 全员',micTeam:'🎤 队内',cam:'📹 摄像',switchSeat:'🔄 换座位',sim4:'👥 模拟4人',leave:'离开',ready:'Ready',joined:'已加入 ✓ — 点 🎤 开麦说话',joining:'加入音频…',sdkNotLoaded:'Agora SDK 没加载 — 赛程/计时/聊天可用，无语音',joinFailed:'加入失败: ',noPerm:'没有操控权限（主持人没给你）',audienceNoCam:'观众不能开摄像头',permPanel:'操控权限（主持人/Judge 管理）',topicInput:'辩题',nextSide:'下一步：选阵营 →',chooseSide:'选择阵营',pro:'正方 Pro',con:'反方 Con',judge:'裁判 Judge',audience:'观众 Audience',proSelect:'正方 — 选辩手',conSelect:'反方 — 选辩手',back:'← 返回',seatTaken:'席位被占了，点"重置席位"再试',seatOccupied:'席位已占用',fbWriteFail:'Firebase 写入失败: ',proPrepStart:'正方 Prep 已开始',conPrepStart:'反方 Prep 已开始',prepStopped:'Prep 已停止',leftRoom:'已离开房间 — 可手动关闭此页面',micAllOn:'🔇 全员静',micTeamOn:'🔇 队内静',proPrep:'正方 Prep',conPrep:'反方 Prep',stopPrep:'⏹ 停止 Prep',autoAdv:'🔗 连续',autoAdvOn:'🔗 ✓',firstSpk:'一辩',secondSpk:'二辩',debater1:'一辩',debater2:'二辩',empty:'空',seatClaimed:'席位已占',volReady:'音量检测就绪',volFailed:'音量检测失败: ',simDone:'已模拟4人 ✓',seatsReset:'席位+计时器+Prep 已重置 ✓',resetClaim:'换座位 — 重新选择',seatOccupiedMsg:'席位 "{role}" 已被占用。点下方"重置席位"清掉旧数据再选。',seatSpeaking:'🔊 发言中',seatMuted:'🔇 静音',controlShort:'操控 ',remaining:'剩余',proRemaining:'正方剩余 ',conRemaining:'反方剩余 ',camOff:'📹 关摄像',camOn:'📹 开摄像',camOnOk:'摄像头已开 ✓',camFailed:'摄像头失败: ',simConfirm:'已有真实辩手入座，模拟会覆盖其席位数据，确定？',simTag:'(模拟)',simName1:'张三',simName2:'李四',simName3:'王五',simName4:'赵六'}
 };
 function t(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k}
 function applyLang(){
@@ -254,7 +254,7 @@ const namesZh=['正方立论','反方立论','第一次交锋','正方反驳','�
 const phaseName=p=>LANG==='zh'?namesZh[p.n-1]:p.name;
 const defaultRoom=new URLSearchParams(location.hash.slice(1)).get('room')||_urlParams.get('channel')||'';
 $('invite').value=defaultRoom;
-let room='',myRole='',uid='',view=null,seats={},db,auth,api,unsubscribe,heartbeat,tick,offset=0,joining=false,ticking=false;
+let room='',myRole='',uid='',view=null,seats={},api,unsubscribe,heartbeat,tick,offset=0,joining=false,ticking=false;
 let generation=0,mediaVersion=0,media=[],mode='',mic,cam,signature='',deviceBusy=false;
 const now=()=>Date.now()+offset;
 const left=c=>Math.max(0,Math.ceil((c.end?c.end-now():c.ms)/1000));
@@ -267,21 +267,80 @@ function fail(e){
  const errors={'seat-taken':['Seat taken. Choose another.','席位已被占用，请重新选择。'],'judge-key':['Incorrect judge key.','裁判口令错误。'],denied:['Permission denied.','无权执行此操作。'],expired:['Session expired. Rejoin.','连接过期，请重新加入。'],running:['Stop the current timer first.','请先停止当前计时。'],exhausted:['Prep exhausted.','准备时间已用完。'],stale:['Round updated. Try again.','赛程已更新，请重试。']};
  statusLine(errors[e.message]?tr(...errors[e.message]):e.message,true);
 }
+const serviceURL = 'https://pf-debate-room.lijiahann.workers.dev';
 async function init(){
- const base='https://www.gstatic.com/firebasejs/12.19.0/';
- const [app,au,rt,fn]=await Promise.all(['app','auth','database','functions'].map(x=>import(base+'firebase-'+x+'.js')));
- const instance=app.initializeApp(FIREBASE_CONFIG);
- auth=au.initializeAuth(instance,{persistence:au.inMemoryPersistence});
- uid=(await au.signInAnonymously(auth)).user.uid;
- db=rt.getDatabase(instance);
- const functions=fn.getFunctions(instance);
- api={rt,room:fn.httpsCallable(functions,'pfRoom'),token:fn.httpsCallable(functions,'pfMedia')};
- rt.onValue(rt.ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0,fail);
- statusLine(t('fbConnected'));renderClaim();
+  renderClaim();
+  statusLine(tr('Enter your name and choose a side.','填写名字并选择阵营。'));
 }
+
+async function openRoom(code) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code));
+  const key = Array.from(new Uint8Array(digest), n=>n.toString(16).padStart(2,'0')).join('');
+  const socket = new WebSocket(serviceURL.replace(/^http/,'ws')+'/room/'+key);
+  const pending = new Map();
+  let sequence=0, latest, listener, closed=false;
+  const disconnected = () => Error(tr('Room disconnected. Join again.','房间连接中断，请重新加入。'));
+  const connection = {
+    close(){
+      closed=true;
+      socket.close();
+    },
+    listen(fn){
+      listener=fn;
+      if(latest) fn(latest);
+      return ()=>{listener=null};
+    },
+    request(action){
+      return new Promise((resolve,reject)=>{
+        if(socket.readyState!==WebSocket.OPEN) return reject(disconnected());
+        const id=++sequence;
+        const timeout=setTimeout(()=>{
+          pending.delete(id);
+          reject(disconnected());
+          socket.close();
+        },12000);
+        pending.set(id,{resolve,reject,timeout,sent:Date.now()});
+        socket.send(JSON.stringify({...action,id}));
+      });
+    }
+  };
+  await new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>{socket.close();reject(disconnected())},12000);
+    socket.onopen=()=>{clearTimeout(timeout);resolve()};
+    socket.onclose=event=>{
+      clearTimeout(timeout);
+      reject(disconnected());
+      for(const call of pending.values()){
+        clearTimeout(call.timeout);
+        call.reject(disconnected());
+      }
+      pending.clear();
+      if(!closed && api===connection && myRole){
+        leave(false,event.code===4001?Error(tr('Round reset by judge.','裁判已重置本轮。')):disconnected());
+      }
+    };
+    socket.onmessage=event=>{
+      const packet=JSON.parse(event.data);
+      if(packet.view){
+        latest=packet.view;
+        listener?.(latest);
+        return;
+      }
+      const call=pending.get(packet.id);
+      if(!call)return;
+      pending.delete(packet.id);
+      clearTimeout(call.timeout);
+      if(packet.error) return call.reject(Error(packet.error));
+      if(packet.now)offset=packet.now-(call.sent+Date.now())/2;
+      call.resolve(packet.data);
+    };
+  });
+  return connection;
+}
+
 async function command(op,data={}){
- if(!api||!room)throw Error(t('fbNotConn'));
- return (await api.room({room,op,revision:view?.revision,...data})).data;
+  if(!api||!room)throw Error(tr('Connect to a room first.','请先加入房间。'));
+  return api.request({op,revision:view?.revision,...data});
 }
 async function claimSeat(role){
  if(joining||myRole)return;
@@ -295,16 +354,17 @@ async function claimSeat(role){
      if(!key||key.length<12)throw Error(tr('Enter at least 12 characters.','口令至少 12 个字符。'));
      proof=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([room,key]))))).map(n=>n.toString(16).padStart(2,'0')).join('');
    }
+   api=await openRoom(room);
    const result=await command('join',{role,proof,name:$('pfName').value.trim()||'Debater',avatar:$('pfAvatar').value.trim()});
-   myRole=role;
+   uid=result.uid;myRole=role;
    const gen=++generation;
    $('claim').style.display='none';$('room').style.display='flex';$('roomCode').textContent=room;
    $('judgeCtrl').style.display='none';$('permPanel').hidden=true;
    for(const id of ['simBtn','resetBtn','micTeamBtn','micAllBtn','camBtn'])$(id).hidden=true;
    statusLine(t('joining'));
-   unsubscribe=api.rt.onValue(api.rt.ref(db,'pfV2/'+result.key+'/view'),snap=>{
+   unsubscribe=api.listen(v=>{
      if(gen!==generation)return;
-     const v=snap.val();
+
      if(!v?.members?.[uid]){leave(false);return}
      const wasPrep=prep();
      view=v;
@@ -312,10 +372,10 @@ async function claimSeat(role){
      render();
      const next=JSON.stringify(Object.entries(v.members).filter(([,m])=>m.role!=='Audience').map(([k,m])=>[k,m.role]).sort());
      if(signature!==next){signature=next;connectMedia()}
-   },e=>{if(gen===generation)leave(false,e)});
+   });
    heartbeat=setInterval(()=>command('heartbeat').catch(e=>{if(gen===generation){if(e.message==='expired')leave(false,e);else fail(e)}}),25000);
    tick=setInterval(drawClock,250);
- }catch(e){if(myRole)await leave(true);fail(e)}
+ }catch(e){if(myRole)await leave(true);else api?.close();fail(e)}
  finally{joining=false}
 }
 function render(){
@@ -440,7 +500,8 @@ async function connectMedia(){
  statusLine(t('joining'));
  try{
    for(const team of teamRole()?[false,true]:[false]){
-     const token=async()=> (await api.token({room,team})).data;
+     const session=api;
+     const token=()=>session.request({op:'token',team});
      const ticket=await token();
      if(ver!==mediaVersion)return;
      const client=AgoraRTC.createClient({mode:'rtc',codec:'vp8'});
@@ -467,7 +528,7 @@ async function connectMedia(){
      entry.ready=true;buttons();
    }
    statusLine(t('joined'));
- }catch(e){if(ver===mediaVersion){statusLine(t('joinFailed')+e.message,true);$('retry').hidden=false}}
+ }catch(e){if(ver===mediaVersion){statusLine(e.message==='media-unconfigured'?tr('Audio setup pending. Timers and chat are available.','语音证书待配置，计时和聊天可用。'):t('joinFailed')+e.message,true);$('retry').hidden=false}}
 }
 async function toggleDevice(which){
  if(deviceBusy||!view||myRole==='Audience')return;
@@ -499,13 +560,15 @@ $('camBtn').onclick=()=>toggleDevice('camera');
 async function leave(release=true,error=null){
  if(!myRole)return;
  generation++;clearInterval(heartbeat);clearInterval(tick);unsubscribe?.();unsubscribe=null;
+ const session=api;
  const request=release?command('leave').catch(e=>{error=e}):Promise.resolve();
+ api=null;
  const closing=disconnect();
  view=null;myRole='';signature='';seats={};claimStep=0;
  $('room').style.display='none';$('claim').style.display='flex';$('claimGrid').replaceChildren();
  $('chatList').replaceChildren();$('chatInput').value='';$('topicInput').value='';
  statusLine(t('leftRoom'));
- await Promise.allSettled([closing,request]);renderClaim();if(error)fail(error);
+ await Promise.allSettled([closing,request]);session?.close();renderClaim();if(error)fail(error);
 }
 $('switchBtn').onclick=$('leaveBtn').onclick=()=>leave();
 window.addEventListener('pagehide',()=>leave());

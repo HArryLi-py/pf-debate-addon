@@ -106,23 +106,19 @@ const { chromium } = require("playwright"),
       };
       uid = "u";
       $("invite").value = "test";
-      api = {
-        room: async (a) => {
+      openRoom = async () => ({
+        request: async a=>{
+          if(a.op==='token')return {uid:101,channel:a.team?'private':'public'};
           writes.push(a.op);
-          return { data: { key: "1" } };
+          return {uid:'u'};
         },
-        token: async (a) => ({
-          data: { uid: 101, channel: a.team ? "private" : "public" },
-        }),
-        rt: {
-          ref() {},
-          onValue(r, fn) {
-            sub = () => fn({ val: () => v });
-            sub();
-            return () => {};
-          },
+        listen(fn){
+          sub=()=>fn(v);
+          sub();
+          return ()=>{};
         },
-      };
+        close(){}
+      });
       await claimSeat("Pro-1");
       await new Promise((r) => setTimeout(r, 25));
       const result = {

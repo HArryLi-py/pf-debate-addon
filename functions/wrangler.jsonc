@@ -1,0 +1,13 @@
+{
+  "name": "pf-debate-room",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-03-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [{"name":"ROOMS", "class_name":"DebateRoom"}]
+  },
+  "migrations":[{"tag":"v1","new_sqlite_classes":["DebateRoom"]}],
+  "vars":{"SITE_ORIGIN":"https://harryli-py.github.io"}
+}

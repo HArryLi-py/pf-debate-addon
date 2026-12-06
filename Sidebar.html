@@ -91,7 +91,7 @@
     .presets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}
     .presets button{padding:6px;font-size:12px}
 
-    /* phase 2 firebase connection test */
+    /* Room connection test */
     .fb-result{margin-top:6px;font-size:12px;line-height:1.45;padding:8px 10px;border-radius:8px;background:var(--bg-2);color:var(--muted);min-height:18px;border:1px solid transparent;white-space:pre-wrap}
     .fb-result.ok{color:var(--ok);background:var(--ok-bg);border-color:rgba(22,163,74,.25)}
     .fb-result.err{color:var(--err);background:var(--err-bg);border-color:rgba(220,38,38,.25)}
@@ -159,9 +159,7 @@
 
   <hr>
 
-  <h4 id="lbl-firebase">Firebase connection test</h4>
-  <label id="lbl-fburl">Firebase Realtime Database URL</label>
-  <input id="fbUrl" placeholder="https://your-project.firebaseio.com">
+  <h4 id="lbl-connection">Room connection test</h4>
   <div class="row"><button class="primary" id="fbTestBtn">Test connection</button></div>
   <div class="fb-result" id="fbResult">Test voice room connectivity.</div>
 
@@ -193,8 +191,8 @@
     /* I18N — sidebar language system */
     var SID_LANG='en';
     var SID_I18N={
-      en:{format:'Format · Select text in Doc first',titleBtn:'Title',blocksBtn:'blocks',normalBtn:'Body Text',hintFormat:'Title = centered bold underline (H1); blocks = centered gray underline (H2); Body Text = 13pt no bold no underline.',card:'Generate evidence card',cardTitle:'Title',citation:'Citation',quote:'Quote',highlight:'Highlight (found in quote → bold+underline+color)',highlightColor:'Highlight color',genBtn:'Generate card + insert link',hintCard:'Create a tab named evidence cards first (one-time).',prep:'Prep Timer',debate:'Debate Timer',hintTimer:'Local timer (practice/prep use, not synced). Real synced timer is in the voice room.',chat:'Chat',chatBtn:'💬 Open chat window',hintChat:'Pop-up window: chat with people editing this Doc.',firebase:'Firebase connection test',fbUrl:'Firebase Realtime Database URL',fbTest:'Test connection',fbResult:'Test voice room connectivity.',voice:'Voice room',roomCode:'Room code (blank = doc default)',joinVoice:'📞 Join voice room',settings:'Settings',titleSize:'Title font size (pt)',blockSize:'blocks font size (pt)',lang:'Language',save:'Save settings',connecting:'Connecting…',connFail:'Connection failed: '},
-      zh:{format:'格式 · 先在 Doc 里选中文字',titleBtn:'标题 Title',blocksBtn:'blocks',normalBtn:'写正文',hintFormat:'标题 = 居中加粗下划线（H1，进大纲）；blocks = 居中灰字下划线（H2，进大纲）；写正文 = 13pt 不加粗不下划线。',card:'生成 evidence card',cardTitle:'标题 Title',citation:'Citation',quote:'Quote 引用文字',highlight:'Highlight（在 quote 里能找到的那段 → 加粗+下划线+着色底）',highlightColor:'Highlight 颜色',genBtn:'生成 card + 插链接',hintCard:'先在 Doc 左下角标签栏点 ＋ 建一个标签页名叫 evidence cards（一次性）。',prep:'Prep 计时',debate:'辩论计时',hintTimer:'本地计时（赛前准备/练习用，不同步）。真实比赛的同步计时器在语音房里。',chat:'聊天',chatBtn:'💬 打开聊天窗口',hintChat:'弹出独立窗口：微信样式聊天，跟共同编辑 Doc 的人交流。赛程/计时在语音房里。',firebase:'Phase 2 · Firebase 连接测试',fbUrl:'Firebase Realtime Database URL',fbTest:'测试连接',fbResult:'测试语音房连接。',voice:'Phase 3 · 语音通话',roomCode:'房间号/邀请码（留空用文档默认）',joinVoice:'📞 加入语音房间',settings:'设置',titleSize:'标题字号 (pt)',blockSize:'blocks 字号 (pt)',lang:'语言',save:'保存设置',connecting:'连接中…',connFail:'连接失败: '}
+      en:{format:'Format · Select text in Doc first',titleBtn:'Title',blocksBtn:'blocks',normalBtn:'Body Text',hintFormat:'Title = centered bold underline (H1); blocks = centered gray underline (H2); Body Text = 13pt no bold no underline.',card:'Generate evidence card',cardTitle:'Title',citation:'Citation',quote:'Quote',highlight:'Highlight (found in quote → bold+underline+color)',highlightColor:'Highlight color',genBtn:'Generate card + insert link',hintCard:'Create a tab named evidence cards first (one-time).',prep:'Prep Timer',debate:'Debate Timer',hintTimer:'Local timer (practice/prep use, not synced). Real synced timer is in the voice room.',chat:'Chat',chatBtn:'💬 Open chat window',hintChat:'Pop-up window: chat with people editing this Doc.',connection:'Room connection test',fbTest:'Test connection',fbResult:'Test voice room connectivity.',voice:'Voice room',roomCode:'Room code (blank = doc default)',joinVoice:'📞 Join voice room',settings:'Settings',titleSize:'Title font size (pt)',blockSize:'blocks font size (pt)',lang:'Language',save:'Save settings',connecting:'Connecting…',connFail:'Connection failed: '},
+      zh:{format:'格式 · 先在 Doc 里选中文字',titleBtn:'标题 Title',blocksBtn:'blocks',normalBtn:'写正文',hintFormat:'标题 = 居中加粗下划线（H1，进大纲）；blocks = 居中灰字下划线（H2，进大纲）；写正文 = 13pt 不加粗不下划线。',card:'生成 evidence card',cardTitle:'标题 Title',citation:'Citation',quote:'Quote 引用文字',highlight:'Highlight（在 quote 里能找到的那段 → 加粗+下划线+着色底）',highlightColor:'Highlight 颜色',genBtn:'生成 card + 插链接',hintCard:'先在 Doc 左下角标签栏点 ＋ 建一个标签页名叫 evidence cards（一次性）。',prep:'Prep 计时',debate:'辩论计时',hintTimer:'本地计时（赛前准备/练习用，不同步）。真实比赛的同步计时器在语音房里。',chat:'聊天',chatBtn:'💬 打开聊天窗口',hintChat:'弹出独立窗口：微信样式聊天，跟共同编辑 Doc 的人交流。赛程/计时在语音房里。',connection:'房间连接测试',fbTest:'测试连接',fbResult:'测试语音房连接。',voice:'语音通话',roomCode:'房间号/邀请码（留空用文档默认）',joinVoice:'📞 加入语音房间',settings:'设置',titleSize:'标题字号 (pt)',blockSize:'blocks 字号 (pt)',lang:'语言',save:'保存设置',connecting:'连接中…',connFail:'连接失败: '}
     };
     function st(k){return(SID_I18N[SID_LANG]&&SID_I18N[SID_LANG][k])||SID_I18N.en[k]||k}
     function applySidebarLang(){
@@ -230,8 +228,7 @@
       $('lbl-chat').textContent=st('chat');
       $('chatDialogBtn').textContent=st('chatBtn');
       $('hint-chat').textContent=st('hintChat');
-      $('lbl-firebase').textContent=st('firebase');
-      $('lbl-fburl').textContent=st('fbUrl');
+      $('lbl-connection').textContent=st('connection');
       $('fbTestBtn').textContent=st('fbTest');
       $('fbResult').textContent=st('fbResult');
       $('lbl-voice').textContent=st('voice');
@@ -370,31 +367,21 @@
       var s={titleSize:Number($('setTitleSize').value),blockSize:Number($('setBlockSize').value),language:$('setLang').value,cardDestination:$('destination').value};
       google.script.run.withSuccessHandler(function(){setSidebarLang(s.language);updateAudioLink();$('settingsHint').textContent='✓'}).withFailureHandler(fail).setSettings(s);
     };
-    $('fbUrl').readOnly=true;
-    $('fbUrl').value='https://pf-debate-default-rtdb.firebaseio.com';
+    const serviceURL='https://pf-debate-room.lijiahann.workers.dev';
     $('fbTestBtn').onclick=async function(){
-      var zh=SID_LANG==='zh', out=$('fbResult'),app,mod,off;
-      this.disabled=true;out.textContent=st('connecting');
-      try{
-        mod=await import('https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js');
-        var db=await import('https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js');
-        var auth=await import('https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js');
-        app=mod.initializeApp({
-  apiKey: "AIzaSyBcMPJ298tx5ng_U2w69_TMdeWVeXngkPo",
-  authDomain: "pf-debate.firebaseapp.com",
-  databaseURL: "https://pf-debate-default-rtdb.firebaseio.com",
-  projectId: "pf-debate"
-},'test'+Date.now());
-        var a=auth.initializeAuth(app,{persistence:auth.inMemoryPersistence});
-        await auth.signInAnonymously(a);
-        var instance=db.getDatabase(app);
-        await new Promise(function(resolve,reject){
-          var id=setTimeout(function(){reject(Error(zh?'连接超时':'Timeout'))},10000);
-          off=db.onValue(db.ref(instance,'.info/connected'),function(v){if(v.val()){clearTimeout(id);resolve()}},reject);
-        });
-        out.textContent=zh?'认证和数据库连接成功，房间权限需另行验证。':'Signed in and connected. Room access untested.';
+      const zh=SID_LANG==='zh', out=$('fbResult');
+      this.disabled=true;
+      out.textContent=st('connecting');
+      try {
+        const response=await fetch(serviceURL+'/health',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+        if(!response.ok)throw Error('HTTP '+response.status);
+        const result=await response.json();
+        if(result.service!=='pf-room')throw Error('Invalid service');
+        out.textContent=result.media
+          ? (zh?'房间服务已连接，已配置语音证书。':'Room connected. Media credential configured.')
+          : (zh?'房间服务已连接，语音证书待配置。':'Room connected. Media setup pending.');
       }catch(e){out.textContent=st('connFail')+e.message}
-      finally{if(off)off();if(app)await mod.deleteApp(app);this.disabled=false}
+      finally{this.disabled=false}
     };
   </script>
 </body></html>
