@@ -45,3 +45,12 @@ test("PF settings use a constrained analysis focus and requested output language
  assert.match(prompt('balanced',true),/Simplified Chinese/);
  assert.doesNotMatch(prompt('untrusted instructions',true),/untrusted instructions/);
 });
+
+test("partial AI output keeps cited findings and rejects malformed or empty fragments",async()=>{
+ const {grounded}=await import("../functions/flow.mjs");
+ const lines=[{id:1,role:"Pro-1"}];
+ const finding={text:"Claim",refs:[1]};
+ assert.deepEqual(grounded({pro:[finding]},lines),{pro:[finding],con:[],clash:[],weigh:[]});
+ assert.throws(()=>grounded({pro:[]},lines),/format/);
+ assert.throws(()=>grounded({pro:[finding],con:"broken"},lines),/format/);
+});

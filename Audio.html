@@ -739,7 +739,14 @@ function paintReport(){
  }
 }
 function showFlowError(e){
- flowError=e.message==='rate'?tr('Quota reached. Retry in a minute.','已达频率限制，请稍后重试。'):tr('AI unavailable. Check missing lines and add notes.','AI 暂时不可用，请检查遗漏并补充笔记。');
+ const issues={
+   'rate':tr('Too many requests. Retry in a minute.','请求频繁，请一分钟后重试。'),
+   'ai-quota':tr('AI quota reached. You can still add notes.','AI 额度已用完，仍可手动添加笔记。'),
+   'ai-format':tr('Incomplete AI response. Select Analyze now to retry.','分析结果不完整，请点击「立即分析」重试。'),
+   'ai-access':tr('Check Workers AI permissions.','请检查 Workers AI 访问权限。'),
+   'ai-timeout':tr('The AI request timed out. Try again.','AI 请求超时，请重试。')
+ };
+ flowError=issues[e.message]||tr('AI unavailable. Check missing lines and add notes.','AI 暂时不可用，请检查遗漏并补充笔记。');
  drawFlow();
 }
 function queueFlow(){
@@ -757,7 +764,16 @@ async function analyzeFlow(){
    const lines=transcript.slice(-250).map(({id,role,phase,text,manual})=>({id,role,phase,text,manual}));
    while(JSON.stringify(lines).length>76000)lines.splice(1,1);
    if(lines.length<transcript.length)flowError=tr('Long round · partial transcript in this analysis.','发言较长，本次分析仅覆盖部分片段。');
-   const data=await api.request({op:'flow',lines,run:view.aiRun,epoch:view.epoch,zh:(prefs.language==='auto'?LANG:prefs.language)==='zh',focus:prefs.focus});
+   const request={op:'flow',lines,run:view.aiRun,epoch:view.epoch,
+     zh:(prefs.language==='auto'?LANG:prefs.language)==='zh',focus:prefs.focus};
+   let data;
+   try{
+     data=await api.request(request);
+   }catch(error){
+     if(error.message!=='ai-format')throw error;
+     if(!flowOn()||recovering||ver!==flowVersion||rev!==prefRevision)return;
+     data=await api.request(request);
+   }
    if(ver!==flowVersion||rev!==prefRevision)return;
    flowReport=data;$('flowStamp').textContent=tr('Updated ','已更新 ')+new Date().toLocaleTimeString([],{hour12:false});paintReport();
  }catch(e){if(ver===flowVersion)showFlowError(e)}

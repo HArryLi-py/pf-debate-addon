@@ -29,10 +29,12 @@ export function grounded(value,lines){
   const data=typeof value==="string"?JSON.parse(value.replace(/^```(?:json)?\s*|\s*```$/gi,"")):value;
   const ids=new Map(lines.map(l=>[l.id,l.role.split("-")[0]]));
   const out={};
+  if(!fields.some(key=>Array.isArray(data?.[key])))throw Error("format");
   for(const k of fields){
-    if(!Array.isArray(data?.[k]))throw Error("format");
+    const items=data[k]??[];
+    if(!Array.isArray(items))throw Error("format");
     out[k]=[];
-    for(const item of data[k].slice(0,4)){
+    for(const item of items.slice(0,4)){
       if(typeof item?.text!=="string"||!Array.isArray(item.refs))continue;
       const refs=[...new Set(item.refs.map(Number).filter(n=>ids.has(n)))].slice(0,8);
       if(!refs.length||k==="clash"&&new Set(refs.map(n=>ids.get(n))).size<2)continue;
@@ -43,6 +45,7 @@ export function grounded(value,lines){
       out[k].push(row);
     }
   }
+  if(fields.some(key=>data[key]==null) && fields.every(key=>out[key].length===0))throw Error("format");
   return out;
 }
 export async function infer(ai,v,a){

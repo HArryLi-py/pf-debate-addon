@@ -98,7 +98,14 @@ export class DebateRoom extends DurableObject {
         this.save(root,false);
         let data;
         try{data=await infer(this.env.AI,root.view,action)}
-        catch{throw Error("ai-unavailable")}
+        catch(error){
+          const reason=String(error.message);
+          if (/quota|allocation|neurons|daily limit/i.test(reason)) throw Error("ai-quota");
+          if (/rate.limit|too many requests|429/i.test(reason)) throw Error("rate");
+          if (reason==="format" || error instanceof SyntaxError) throw Error("ai-format");
+          if (/unauthorized|permission|forbidden/i.test(reason)) throw Error("ai-access");
+          throw Error("ai-unavailable");
+        }
         // A prep transition may occur during inference. The input was already
         // authenticated before prep. Still recheck the run, seat and consent.
         checkFlow(this.read().view,uid,action,Date.now(),true);
@@ -181,7 +188,7 @@ export class DebateRoom extends DurableObject {
       }
       ws.send(JSON.stringify({id,now,data}));
     } catch (error) {
-      const known = ["ai-unavailable","owner-required","team-key","rate","seat-taken","already-joined","denied","judge-key","full","expired","stale","running","phase","exhausted","message","media-unconfigured"];
+      const known = ["ai-unavailable","ai-quota","ai-format","ai-access","owner-required","team-key","rate","seat-taken","already-joined","denied","judge-key","full","expired","stale","running","phase","exhausted","message","media-unconfigured"];
       ws.send(JSON.stringify({id,error:known.includes(error.message)?error.message:"invalid"}));
     }
   }
