@@ -57,104 +57,65 @@
 <body>
   <div class="header">
     <div class="name-row">
-      <label>名字</label>
-      <input id="chatName" class="name-input" placeholder="Debater-xxxx">
+      <label id="label">名字</label>
+      <input id="chatName" maxlength="40" class="name-input" placeholder="Debater-xxxx">
     </div>
-    <div class="hint">文档协作聊天 — 跟共同编辑这个 Doc 的人交流。赛程 / 计时在语音房里。</div>
+    <div id="hint" class="hint">文档协作聊天 — 跟共同编辑这个 Doc 的人交流。赛程 / 计时在语音房里。</div>
   </div>
 
   <div class="chat-area" id="chatArea">
-    <div class="sys">连接 Firebase 后显示消息…</div>
+    <div class="sys">…</div>
   </div>
 
   <div class="input-bar">
-    <input id="chatInput" placeholder="发消息…">
+    <input id="chatInput" maxlength="1000" placeholder="发消息…">
     <button id="chatSendBtn">发送</button>
   </div>
   <div class="status-line" id="statusLine">Ready.</div>
 
   <script>
-    var $ = function(id){ return document.getElementById(id); };
-    function setStatus(msg, cls){ var s=$('statusLine'); s.textContent=msg; s.className='status-line '+(cls||''); }
-
-    /* Doc-collaboration chat only. Round phase + synced timers live in Audio.html
-       (the voice room). This window is intentionally NOT wired to rooms/<channel>/
-       — different social circle (doc editors vs debaters in the voice room). */
-    var currentRoundId = 'round-default';
-    var fbApp=null, fbMods=null, fbDb=null;
-    function escapeHtml(s){ return String(s).replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
-
-    /* WeChat-style chat */
-    function chatConnect(db, mod, path){
-      mod.onValue(mod.ref(db, path), function(snap){
-        var v = snap.val() || {};
-        var area = $('chatArea'); area.innerHTML='';
-        var keys = Object.keys(v).sort();
-        if (!keys.length){ area.innerHTML='<div class="sys">还没有消息。发第一条吧。</div>'; return; }
-        var myName = $('chatName').value.trim();
-        keys.forEach(function(k){
-          var m = v[k]; if (!m) return;
-          var isMe = m.n === myName;
-          var row = document.createElement('div');
-          row.className = 'msg ' + (isMe ? 'me' : 'other');
-          var av = document.createElement('div'); av.className='avatar';
-          av.textContent = (m.n||'?').charAt(0).toUpperCase();
-          var wrap = document.createElement('div'); wrap.className='bubble-wrap';
-          if (!isMe){ var nm=document.createElement('div'); nm.className='name'; nm.textContent=m.n||'?'; wrap.appendChild(nm); }
-          var bub = document.createElement('div'); bub.className='bubble'; bub.textContent = m.t||'';
-          wrap.appendChild(bub);
-          row.appendChild(av); row.appendChild(wrap);
-          area.appendChild(row);
-        });
-        area.scrollTop = area.scrollHeight;
-      });
-    }
-    function chatSend(){
-      var input = $('chatInput');
-      var text = input.value.trim();
-      if (!text || !fbDb || !fbMods){ return; }
-      var name = $('chatName').value.trim() || 'Debater';
-      input.value = '';
-      fbMods[1].push(fbMods[1].ref(fbDb, 'pfdebate/rounds/'+currentRoundId+'/chat'), {n:name, t:text, ts:Date.now()});
-    }
-    $('chatSendBtn').addEventListener('click', chatSend);
-    $('chatInput').addEventListener('keydown', function(e){ if (e.key==='Enter'){ e.preventDefault(); chatSend(); } });
-    $('chatName').addEventListener('blur', function(){ google.script.run.setMyName($('chatName').value.trim()); });
-
-    /* load Firebase + connect */
-    function ensureFirebase(url){
-      if (fbDb && fbApp) { try { if (fbApp.options && fbApp.options.databaseURL === url) return Promise.resolve(fbDb); } catch(e){} }
-      return Promise.all([
-        import('https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js'),
-        import('https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js'),
-        import('https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js')
-      ]).then(function(mods){
-        fbMods = mods;
-        try { if (fbApp) mods[0].deleteApp(fbApp); } catch (e) {}
-        fbApp = mods[0].initializeApp(typeof FIREBASE_CONFIG!=='undefined'?FIREBASE_CONFIG:{databaseURL:url,apiKey:"AIzaSyBcMPJ298tx5ng_U2w69_TMdeWVeXngkPo",authDomain:"pf-debate.firebaseapp.com"});
-        fbDb = mods[1].getDatabase(fbApp);
-        try { mods[2].signInAnonymously(mods[2].getAuth(fbApp)); } catch(e) {}
-        return fbDb;
-      });
-    }
-    function connectAll(url, rid){
-      currentRoundId = rid;
-      ensureFirebase(url).then(function(db){
-        var mod = fbMods[1];
-        chatConnect(db, mod, 'pfdebate/rounds/'+rid+'/chat');
-        setStatus('已连上（round: '+rid+'）', 'ok');
-      }).catch(function(e){ setStatus('连接失败: '+e.message, 'err'); });
-    }
-
-    // on load: get name + Firebase URL + round ID → connect
-    google.script.run.withSuccessHandler(function(name){ if(name){ $('chatName').value = name; } }).getMyName();
-    google.script.run
-      .withSuccessHandler(function(url){
-        if (!url){ setStatus('先在主侧边栏测一下 Firebase 连接（会自动存 URL）', 'err'); return; }
-        google.script.run.withSuccessHandler(function(rid){ connectAll(url, rid); })
-          .withFailureHandler(function(e){ setStatus('round ID 失败: '+e.message, 'err'); }).getRoundId();
-      })
-      .withFailureHandler(function(e){ setStatus('getFbUrl 失败: '+e.message, 'err'); }).getFbUrl();
-  </script>
-</body>
-</html>
+const $=id=>document.getElementById(id);
+let busy=false,zh=false,ready=false,timer,pending=null;
+function sync(message){
+  if(busy){if(message)pending=message;return}
+  busy=true;clearTimeout(timer);
+  function finish(){
+    busy=false;
+    if(pending){const next=pending;pending=null;sync(next)}
+    else { $('chatSendBtn').disabled=false; timer=setTimeout(()=>sync(null),5000) }
+  }
+  google.script.run.withFailureHandler(e=>{
+    $('statusLine').textContent=e.message;$('statusLine').className='status-line err';finish();
+  }).withSuccessHandler(data=>{
+    zh=data.language==='zh';
+    if(!ready){$('chatName').value=data.name;ready=true}
+    $('label').textContent=zh?'名字':'Name';
+    $('hint').textContent=zh?'仅此文档的编辑者可见，保留最近消息。':'Recent messages for editors of this document.';
+    $('chatInput').placeholder=zh?'发消息…':'Message…';
+    $('chatSendBtn').textContent=zh?'发送':'Send';
+    if(message && $('chatInput').value.trim()===message.text)$('chatInput').value='';
+    const area=$('chatArea'),bottom=area.scrollHeight-area.clientHeight-area.scrollTop<20;
+    const rows=data.items.map(m=>{
+      const row=document.createElement('div');row.className='msg '+(m.uid===data.uid?'me':'other');
+      const av=document.createElement('div');av.className='avatar';av.textContent=m.n.charAt(0);
+      const wrap=document.createElement('div');wrap.className='bubble-wrap';
+      const name=document.createElement('div');name.className='name';name.textContent=m.n;
+      const msg=document.createElement('div');msg.className='bubble';msg.textContent=m.t;
+      wrap.append(name,msg);row.append(av,wrap);return row;
+    });
+    area.replaceChildren(...rows);
+    if(!rows.length)area.textContent=zh?'还没有消息。':'No messages yet.';
+    if(bottom||message)area.scrollTop=area.scrollHeight;
+    $('statusLine').textContent=zh?'已同步':'Synced';$('statusLine').className='status-line ok';finish();
+  }).docChat(message);
+}
+function send(){
+  const text=$('chatInput').value.trim();
+  if(!text || $('chatSendBtn').disabled)return;
+  $('chatSendBtn').disabled=true;sync({name:$('chatName').value.trim(),text});
+}
+$('chatSendBtn').disabled=true;$('chatSendBtn').onclick=send;
+$('chatInput').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()};
+$('chatName').onchange=()=>google.script.run.setMyName($('chatName').value.trim());
+sync(null);
+</script></body></html>

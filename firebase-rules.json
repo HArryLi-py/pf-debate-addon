@@ -1,18 +1,13 @@
 {
   "rules": {
-    "rooms": {
-      "$channel": {
-        ".read": "auth != null",
-        ".write": "auth != null"
+    ".read": false,
+    ".write": false,
+    "pfV2": {
+      "$room": {
+        "view": {
+          ".read": "auth != null && data.child('members').child(auth.uid).child('until').val() > now"
+        }
       }
-    },
-    "pfdebate": {
-      "rounds": { ".read": "auth != null", ".write": "auth != null" },
-      "test": { ".read": true, ".write": true }
-    },
-    "config": {
-      ".read": "auth != null",
-      ".write": false
     }
   }
 }

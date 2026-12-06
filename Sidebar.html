@@ -163,13 +163,13 @@
   <label id="lbl-fburl">Firebase Realtime Database URL</label>
   <input id="fbUrl" placeholder="https://your-project.firebaseio.com">
   <div class="row"><button class="primary" id="fbTestBtn">Test connection</button></div>
-  <div class="fb-result" id="fbResult">Enter databaseURL then test.</div>
+  <div class="fb-result" id="fbResult">Test voice room connectivity.</div>
 
   <hr>
 
   <h4 id="lbl-voice">Voice room</h4>
   <div class="row"><input id="roomCode" placeholder="Room code (blank = doc default)" style="flex:1;padding:6px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px"></div>
-  <div class="row"><a id="audioLink" href="#" target="_blank" style="display:block;text-align:center;text-decoration:none;color:#fff;background:#2563eb;border-radius:10px;padding:8px 12px;font-weight:600;font-size:13px">📞 Join voice room</a></div>
+  <div class="row"><a id="audioLink" rel="noopener noreferrer" target="_blank" style="display:block;text-align:center;text-decoration:none;color:#fff;background:#2563eb;border-radius:10px;padding:8px 12px;font-weight:600;font-size:13px">📞 Join voice room</a></div>
 
   <hr>
 
@@ -178,6 +178,8 @@
   <input id="setTitleSize" type="number" value="27" style="width:80px">
   <label id="lbl-blocksize">blocks font size (pt)</label>
   <input id="setBlockSize" type="number" value="24" style="width:80px">
+  <label id="destLabel">Card destination</label>
+  <select id="destination"><option value="tab">evidence cards</option><option value="append">Bottom of current tab</option></select>
   <label id="lbl-lang">Language</label>
   <select id="setLang" style="width:100%"><option value="en">English</option><option value="zh">中文</option></select>
   <div class="row"><button id="saveSettingsBtn">Save settings</button></div>
@@ -185,17 +187,30 @@
 
   <script>
     var $ = function(id){ return document.getElementById(id); };
-    var status = $('status');
-    function setStatus(msg, cls){ status.textContent = msg; status.className = cls || ''; }
+    var statusBox = $('status');
+    function setStatus(msg, cls){ statusBox.textContent = msg; statusBox.className = cls || ''; }
 
     /* I18N — sidebar language system */
     var SID_LANG='en';
     var SID_I18N={
-      en:{format:'Format · Select text in Doc first',titleBtn:'Title',blocksBtn:'blocks',normalBtn:'Body Text',hintFormat:'Title = centered bold underline (H1); blocks = centered gray underline (H2); Body Text = 13pt no bold no underline.',card:'Generate evidence card',cardTitle:'Title',citation:'Citation',quote:'Quote',highlight:'Highlight (found in quote → bold+underline+color)',highlightColor:'Highlight color',genBtn:'Generate card + insert link',hintCard:'Create a tab named evidence cards first (one-time).',prep:'Prep Timer',debate:'Debate Timer',hintTimer:'Local timer (practice/prep use, not synced). Real synced timer is in the voice room.',chat:'Chat',chatBtn:'💬 Open chat window',hintChat:'Pop-up window: chat with people editing this Doc.',firebase:'Firebase connection test',fbUrl:'Firebase Realtime Database URL',fbTest:'Test connection',fbResult:'Enter databaseURL then test.',voice:'Voice room',roomCode:'Room code (blank = doc default)',joinVoice:'📞 Join voice room',settings:'Settings',titleSize:'Title font size (pt)',blockSize:'blocks font size (pt)',lang:'Language',save:'Save settings',connecting:'Connecting…',connFail:'Connection failed: '},
-      zh:{format:'格式 · 先在 Doc 里选中文字',titleBtn:'标题 Title',blocksBtn:'blocks',normalBtn:'写正文',hintFormat:'标题 = 居中加粗下划线（H1，进大纲）；blocks = 居中灰字下划线（H2，进大纲）；写正文 = 13pt 不加粗不下划线。',card:'生成 evidence card',cardTitle:'标题 Title',citation:'Citation',quote:'Quote 引用文字',highlight:'Highlight（在 quote 里能找到的那段 → 加粗+下划线+着色底）',highlightColor:'Highlight 颜色',genBtn:'生成 card + 插链接',hintCard:'先在 Doc 左下角标签栏点 ＋ 建一个标签页名叫 evidence cards（一次性）。',prep:'Prep 计时',debate:'辩论计时',hintTimer:'本地计时（赛前准备/练习用，不同步）。真实比赛的同步计时器在语音房里。',chat:'聊天',chatBtn:'💬 打开聊天窗口',hintChat:'弹出独立窗口：微信样式聊天，跟共同编辑 Doc 的人交流。赛程/计时在语音房里。',firebase:'Phase 2 · Firebase 连接测试',fbUrl:'Firebase Realtime Database URL',fbTest:'测试连接',fbResult:'填入 databaseURL 后点测试。',voice:'Phase 3 · 语音通话',roomCode:'房间号/邀请码（留空用文档默认）',joinVoice:'📞 加入语音房间',settings:'设置',titleSize:'标题字号 (pt)',blockSize:'blocks 字号 (pt)',lang:'语言',save:'保存设置',connecting:'连接中…',connFail:'连接失败: '}
+      en:{format:'Format · Select text in Doc first',titleBtn:'Title',blocksBtn:'blocks',normalBtn:'Body Text',hintFormat:'Title = centered bold underline (H1); blocks = centered gray underline (H2); Body Text = 13pt no bold no underline.',card:'Generate evidence card',cardTitle:'Title',citation:'Citation',quote:'Quote',highlight:'Highlight (found in quote → bold+underline+color)',highlightColor:'Highlight color',genBtn:'Generate card + insert link',hintCard:'Create a tab named evidence cards first (one-time).',prep:'Prep Timer',debate:'Debate Timer',hintTimer:'Local timer (practice/prep use, not synced). Real synced timer is in the voice room.',chat:'Chat',chatBtn:'💬 Open chat window',hintChat:'Pop-up window: chat with people editing this Doc.',firebase:'Firebase connection test',fbUrl:'Firebase Realtime Database URL',fbTest:'Test connection',fbResult:'Test voice room connectivity.',voice:'Voice room',roomCode:'Room code (blank = doc default)',joinVoice:'📞 Join voice room',settings:'Settings',titleSize:'Title font size (pt)',blockSize:'blocks font size (pt)',lang:'Language',save:'Save settings',connecting:'Connecting…',connFail:'Connection failed: '},
+      zh:{format:'格式 · 先在 Doc 里选中文字',titleBtn:'标题 Title',blocksBtn:'blocks',normalBtn:'写正文',hintFormat:'标题 = 居中加粗下划线（H1，进大纲）；blocks = 居中灰字下划线（H2，进大纲）；写正文 = 13pt 不加粗不下划线。',card:'生成 evidence card',cardTitle:'标题 Title',citation:'Citation',quote:'Quote 引用文字',highlight:'Highlight（在 quote 里能找到的那段 → 加粗+下划线+着色底）',highlightColor:'Highlight 颜色',genBtn:'生成 card + 插链接',hintCard:'先在 Doc 左下角标签栏点 ＋ 建一个标签页名叫 evidence cards（一次性）。',prep:'Prep 计时',debate:'辩论计时',hintTimer:'本地计时（赛前准备/练习用，不同步）。真实比赛的同步计时器在语音房里。',chat:'聊天',chatBtn:'💬 打开聊天窗口',hintChat:'弹出独立窗口：微信样式聊天，跟共同编辑 Doc 的人交流。赛程/计时在语音房里。',firebase:'Phase 2 · Firebase 连接测试',fbUrl:'Firebase Realtime Database URL',fbTest:'测试连接',fbResult:'测试语音房连接。',voice:'Phase 3 · 语音通话',roomCode:'房间号/邀请码（留空用文档默认）',joinVoice:'📞 加入语音房间',settings:'设置',titleSize:'标题字号 (pt)',blockSize:'blocks 字号 (pt)',lang:'语言',save:'保存设置',connecting:'连接中…',connFail:'连接失败: '}
     };
     function st(k){return(SID_I18N[SID_LANG]&&SID_I18N[SID_LANG][k])||SID_I18N.en[k]||k}
     function applySidebarLang(){
+      var zh=SID_LANG==='zh';
+      $('destLabel').textContent=zh?'卡片保存位置':'Card destination';
+      $('destination').options[1].textContent=zh?'当前标签页底部':'Bottom of current tab';
+      $('roomCode').placeholder=st('roomCode');
+      $('audioLink').textContent=st('joinVoice');
+      ['prep','deb'].forEach(function(prefix){
+        ['Start','Pause','Reset'].forEach(function(k,i){$(prefix+k).textContent=zh?['开始','暂停','重置'][i]:k});
+      });
+      ['title','citation','quote','highlight'].forEach(function(id,i){
+        $(id).placeholder=(zh?['一句话概括论点','作者、出处及日期','粘贴原文','需强调的原文']:['One-sentence argument','Author, source and date','Verbatim quote','Words to emphasize'])[i];
+      });
+      Array.from($('debPresets').children).forEach(function(b,i){b.textContent=(zh?['立论','反驳','交锋','总结','最终陈词']:['Constructive','Rebuttal','Crossfire','Summary','Final Focus'])[i]+' '+['4:00','4:00','3:00','3:00','2:00'][i]});
+
       $('lbl-format').textContent=st('format');
       $('titleBtn').textContent=st('titleBtn');
       $('blocksBtn').textContent=st('blocksBtn');
@@ -208,7 +223,7 @@
       $('lbl-highlight').textContent=st('highlight');
       $('lbl-highlight-color').textContent=st('highlightColor');
       $('genBtn').textContent=st('genBtn');
-      $('hint-card').textContent=st('hintCard');
+      $('hint-card').textContent=$('destination').value==='append'?$('destination').options[1].textContent:st('hintCard');
       $('lbl-prep').textContent=st('prep');
       $('lbl-debate').textContent=st('debate');
       $('hint-timer').textContent=st('hintTimer');
@@ -226,7 +241,7 @@
       $('lbl-lang').textContent=st('lang');
       $('saveSettingsBtn').textContent=st('save');
     }
-    function setSidebarLang(lang){SID_LANG=lang||'en';try{applySidebarLang()}catch(e){}}
+    function setSidebarLang(lang){SID_LANG=lang||'en';applySidebarLang()}
 
     /* self-test on load */
     setStatus(st('connecting'));
@@ -235,7 +250,7 @@
       .ping();
 
     function call(fnName, args, onOk){
-      setStatus(fnName + ' 调用中…');
+      setStatus(fnName + '…');
       var runner = google.script.run.withSuccessHandler(function(res){
         setStatus(onOk ? onOk(res) : (res || 'Done.'), 'ok');
       }).withFailureHandler(function(err){ setStatus('Error: ' + err.message, 'err'); });
@@ -257,9 +272,9 @@
         highlightColor: $('highlightColor').value
       };
       if (!form.title || !form.citation || !form.quote){
-        setStatus(st('connFail')+'Title, citation, quote required', 'err'); return;
+        setStatus(SID_LANG==='zh'?'请填写标题、来源和引文。':'Title, citation and quote required.', 'err'); return;
       }
-      setStatus('Generating…');
+      setStatus(SID_LANG==='zh'?'生成中…':'Generating…');
       genBtn.disabled = true;
       google.script.run
         .withSuccessHandler(function(res){
@@ -277,7 +292,7 @@
 
     /* ---- Two timers: Prep + Debate (independent client-side countdowns) ---- */
     function makeTimer(prefix, defaultSec, name){
-      var total=defaultSec, remaining=defaultSec, tickId=null, running=false;
+      var deadline=0, total=defaultSec, remaining=defaultSec, tickId=null, running=false;
       var disp=$(prefix+'Disp');
       function fmt(s){ var m=Math.floor(s/60), x=s%60; return (m<10?'0':'')+m+':'+(x<10?'0':'')+x; }
       function render(){
@@ -287,10 +302,10 @@
       function stop(){ running=false; if(tickId){ clearInterval(tickId); tickId=null; } }
       function start(){
         if(running||remaining<=0) return;
-        running=true;
+        running=true; deadline=Date.now()+remaining*1000;
         tickId=setInterval(function(){
-          remaining--;
-          if(remaining<=0){ remaining=0; stop(); render(); setStatus(name+' ⏰ 时间到！','err'); return; }
+          remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+          if(remaining<=0){ remaining=0; stop(); render(); setStatus(name+(SID_LANG==='zh'?' ⏰ 时间到！':' ⏰ Time up!'),'err'); return; }
           render();
         },1000);
       }
@@ -329,92 +344,57 @@
     prepTimer.render();
     debTimer.render();
 
-    /* ---- Phase 2: Firebase (connection test + synced timers) ---- */
-    var fbApp = null, fbMods = null, fbDb = null;
-    function setFbResult(msg, cls){ var r = $('fbResult'); r.textContent = msg; r.className = 'fb-result ' + (cls||''); }
-    function ensureFirebase(url){
-      if (fbDb && fbApp) { try { if (fbApp.options && fbApp.options.databaseURL === url) return Promise.resolve(fbDb); } catch(e){} }
-      if (!window._fbWsPatched){
-        var OrigWS = window.WebSocket;
-        window.WebSocket = function(u, protocols){
-          if (typeof u === 'string' && u.indexOf('firebaseio.com') >= 0){ window._fbWsSeen = true; }
-          return protocols !== undefined ? new OrigWS(u, protocols) : new OrigWS(u);
-        };
-        window.WebSocket.prototype = OrigWS.prototype;
-        window._fbWsPatched = true;
-      }
-      window._fbWsSeen = false;
-      return Promise.all([
-        import('https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js'),
-        import('https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js'),
-        import('https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js')
-      ]).then(function(mods){
-        fbMods = mods;
-        try { if (fbApp) mods[0].deleteApp(fbApp); } catch (e) {}
-        fbApp = mods[0].initializeApp(typeof FIREBASE_CONFIG!=='undefined'?FIREBASE_CONFIG:{databaseURL:url,apiKey:"AIzaSyBcMPJ298tx5ng_U2w69_TMdeWVeXngkPo",authDomain:"pf-debate.firebaseapp.com"});
-        fbDb = mods[1].getDatabase(fbApp);
-        try { mods[2].signInAnonymously(mods[2].getAuth(fbApp)); } catch(e) {}
-        return fbDb;
-      });
-    }
-    function testFirebase(){
-      var dbUrl = $('fbUrl').value.trim();
-      if (!dbUrl){ setFbResult('先填 databaseURL', 'err'); return; }
-      setFbResult('加载 Firebase SDK…', '');
-      ensureFirebase(dbUrl).then(function(db){
-        var mod = fbMods[1];
-        var ref = mod.ref(db, 'pfdebate/test');
-        var myId = 'u' + Math.random().toString(36).slice(2,8);
-        mod.onValue(ref, function(snap){
-          var v = snap.val();
-          if (v && v.id !== myId){
-            setFbResult('✓ 收到对方消息\n传输：' + (window._fbWsSeen ? 'websocket ✓' : 'long-polling'), 'ok');
-          }
-        });
-        mod.set(ref, { id: myId, msg: 'hello from ' + myId, t: Date.now() }).then(function(){
-          var transport = window._fbWsSeen ? 'websocket ✓' : 'long-polling';
-          setFbResult('已写入测试值。传输：' + transport, window._fbWsSeen ? 'ok' : 'warn');
-          if (window._fbWsSeen){
-            google.script.run.setFbUrl(dbUrl);
-          }
-        }).catch(function(e){ setFbResult('写入失败：' + e.message, 'err'); });
-      }).catch(function(e){ setFbResult('SDK 加载失败：' + e.message, 'err'); });
-    }
-    $('fbTestBtn').addEventListener('click', testFirebase);
-
-    // chat dialog button
-    $('chatDialogBtn').addEventListener('click', function(){ google.script.run.showChatDialog(); });
-
-    // on load: pre-fill saved Firebase URL (sync timing removed — sidebar timer is local-only now)
-    google.script.run.withSuccessHandler(function(url){
-      if (url){ $('fbUrl').value = url; }
-    }).getFbUrl();
-
-    // Phase 3: set the audio room link href (channel from round ID + fbUrl from saved Firebase URL)
-    var AUDIO_PAGE = 'https://harryli-py.github.io/pf-debate-addon/Audio.html?v=' + Date.now() + '&channel=pfdebate-';
+    $('chatDialogBtn').onclick=function(){call('showChatDialog',[],function(){return SID_LANG==='zh'?'聊天窗口已打开。':'Chat opened.'})};
+    var invite='', loaded=false;
     function updateAudioLink(){
-      var rc = ($('roomCode').value||'').trim();
-      var lang = $('setLang') ? $('setLang').value : 'en';
-      google.script.run.withSuccessHandler(function(rid){
-        var chan = rc || rid;
-        google.script.run.withSuccessHandler(function(fb){
-          var href = AUDIO_PAGE + chan + '&lang=' + lang;
-          if (fb){ href += '&fbUrl=' + encodeURIComponent(fb); }
-          $('audioLink').href = href;
-        }).getFbUrl();
-      }).getRoundId();
+      var link=$('audioLink'), code=$('roomCode').value.trim()||invite;
+      link.removeAttribute('href');
+      if(!loaded || !code) return;
+      var url=new URL('https://harryli-py.github.io/pf-debate-addon/Audio.html');
+      url.searchParams.set('lang',$('setLang').value);
+      url.hash=new URLSearchParams({room:code}).toString();
+      link.href=url.href;
     }
-    updateAudioLink();
-    $('roomCode').addEventListener('input', updateAudioLink);
-
-    /* ---- Settings: load + save ---- */
+    function fail(e){setStatus(e.message,'err')}
+    $('roomCode').oninput=updateAudioLink;
+    $('setLang').onchange=function(){setSidebarLang(this.value);updateAudioLink()};
+    $('destination').onchange=applySidebarLang;
+    $('saveSettingsBtn').disabled=true;
+    google.script.run.withSuccessHandler(function(code){invite=code; updateAudioLink()}).withFailureHandler(fail).getRoundId();
     google.script.run.withSuccessHandler(function(s){
-      if(s){ $('setTitleSize').value=s.titleSize||27; $('setBlockSize').value=s.blockSize||24; $('setLang').value=s.language||'en'; setSidebarLang(s.language||'en'); }
-    }).getSettings();
-    $('saveSettingsBtn').addEventListener('click', function(){
-      var s={titleSize:parseInt($('setTitleSize').value)||27, blockSize:parseInt($('setBlockSize').value)||24, language:$('setLang').value, cardDestination:'tab'};
-      google.script.run.withSuccessHandler(function(){ $('settingsHint').textContent='✓'; setSidebarLang($('setLang').value); }).setSettings(s);
-    });
+      $('setTitleSize').value=s.titleSize||27; $('setBlockSize').value=s.blockSize||24;
+      $('destination').value=s.cardDestination||'tab'; $('setLang').value=s.language||'en';
+      loaded=true; $('saveSettingsBtn').disabled=false; setSidebarLang($('setLang').value); updateAudioLink();
+    }).withFailureHandler(fail).getSettings();
+    $('saveSettingsBtn').onclick=function(){
+      var s={titleSize:Number($('setTitleSize').value),blockSize:Number($('setBlockSize').value),language:$('setLang').value,cardDestination:$('destination').value};
+      google.script.run.withSuccessHandler(function(){setSidebarLang(s.language);updateAudioLink();$('settingsHint').textContent='✓'}).withFailureHandler(fail).setSettings(s);
+    };
+    $('fbUrl').readOnly=true;
+    $('fbUrl').value='https://pf-debate-default-rtdb.firebaseio.com';
+    $('fbTestBtn').onclick=async function(){
+      var zh=SID_LANG==='zh', out=$('fbResult'),app,mod,off;
+      this.disabled=true;out.textContent=st('connecting');
+      try{
+        mod=await import('https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js');
+        var db=await import('https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js');
+        var auth=await import('https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js');
+        app=mod.initializeApp({
+  apiKey: "AIzaSyBcMPJ298tx5ng_U2w69_TMdeWVeXngkPo",
+  authDomain: "pf-debate.firebaseapp.com",
+  databaseURL: "https://pf-debate-default-rtdb.firebaseio.com",
+  projectId: "pf-debate"
+},'test'+Date.now());
+        var a=auth.initializeAuth(app,{persistence:auth.inMemoryPersistence});
+        await auth.signInAnonymously(a);
+        var instance=db.getDatabase(app);
+        await new Promise(function(resolve,reject){
+          var id=setTimeout(function(){reject(Error(zh?'连接超时':'Timeout'))},10000);
+          off=db.onValue(db.ref(instance,'.info/connected'),function(v){if(v.val()){clearTimeout(id);resolve()}},reject);
+        });
+        out.textContent=zh?'认证和数据库连接成功，房间权限需另行验证。':'Signed in and connected. Room access untested.';
+      }catch(e){out.textContent=st('connFail')+e.message}
+      finally{if(off)off();if(app)await mod.deleteApp(app);this.disabled=false}
+    };
   </script>
-</body>
-</html>
+</body></html>

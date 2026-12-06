@@ -1,0 +1,7 @@
+{
+  "name":"pf-room",
+  "private":true,
+  "main":"index.js",
+  "engines":{"node":"22"},
+  "dependencies":{"agora-token":"2.0.6","firebase-admin":"^13.4.0","firebase-functions":"^6.4.0"}
+}

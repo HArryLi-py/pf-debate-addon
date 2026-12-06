@@ -10,3 +10,8 @@ node_modules/
 
 # logs
 *.log
+
+functions/.env*
+functions/.secret*
+.firebase/
+firebase-debug.log
