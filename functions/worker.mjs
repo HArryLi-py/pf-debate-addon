@@ -167,6 +167,8 @@ export class DebateRoom extends DurableObject {
   }
 
   // Unexpected closure keeps the lease until expiry. Explicit leave releases immediately.
-  webSocketClose() {}
-  webSocketError() {}
+  webSocketClose(ws) {
+    try { ws.close(1000,"closed"); } catch { /* already closed */ }
+  }
+  webSocketError(ws) { this.webSocketClose(ws); }
 }

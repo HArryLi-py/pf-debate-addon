@@ -271,7 +271,7 @@ const phaseName=p=>LANG==='zh'?namesZh[p.n-1]:p.name;
 const defaultRoom=new URLSearchParams(location.hash.slice(1)).get('room')||_urlParams.get('channel')||'';
 $('invite').value=defaultRoom;
 let room='',myRole='',uid='',view=null,seats={},api,unsubscribe,heartbeat,tick,offset=0,joining=false,ticking=false;
-let generation=0,mediaVersion=0,media=[],mode='',mic,cam,signature='',deviceBusy=false;
+let generation=0,mediaVersion=0,media=[],mode='',mic,cam,deviceBusy=false;
 const now=()=>Date.now()+offset;
 const left=c=>Math.max(0,Math.ceil((c.end?c.end-now():c.ms)/1000));
 const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
@@ -297,6 +297,7 @@ async function openRoom(code) {
   let sequence=0, latest, listener, closed=false;
   const disconnected = () => Error(tr('Room disconnected. Join again.','房间连接中断，请重新加入。'));
   const connection = {
+    get interrupted(){return socket.readyState!==WebSocket.OPEN},
     close(){
       closed=true;
       socket.close();
@@ -314,6 +315,7 @@ async function openRoom(code) {
           pending.delete(id);
           reject(disconnected());
           socket.close();
+          if(api===connection&&myRole)recover();
         },12000);
         pending.set(id,{resolve,reject,timeout,sent:Date.now()});
         socket.send(JSON.stringify({...action,id}));
@@ -437,7 +439,7 @@ async function recover(){
  if(recovering||!myRole)return;
  recovering=true;
  const gen=generation;
- unsubscribe?.();api=null;
+ unsubscribe?.();api?.close();api=null;
  stopMic();stopCamera();filterPlayback();
  statusLine(tr('Reconnecting…','正在恢复连接…'));
  for(const delay of [300,800,1600,3000,5000,8000,10000,12000]){
@@ -536,6 +538,7 @@ function render(){
 }
 function drawClock(){
  if(!view)return;
+ if(api?.interrupted&&!recovering){recover();return}
  const v=view,sec=left(v.timer);
  $('timerNum').textContent=fmt(sec);$('timerNum').className='timer-num'+(sec<=30?' warn':'')+(sec===0?' done':'');
  $('progFill').style.width=100*sec/PHASES[v.phase-1].sec+'%';
@@ -647,6 +650,8 @@ async function replaceChannel(team,key,attempt=0){
  const x={client,team,key,ready:false,attempt};
  media=media.filter(y=>y!==old);media.push(x);media.sort((a,b)=>Number(a.team)-Number(b.team));
  if(old)await retire(old);
+ // Coalesce team roster changes before asking Agora to join a transient channel.
+ if(team&&old)await new Promise(r=>setTimeout(r,350));
  if(!active(x))return;
  const ticket=()=>command('token',{team});
  async function renew(){
@@ -743,7 +748,7 @@ async function leave(release=true,error=null){
  const request=release&&api?command('leave').catch(e=>{error=e}):Promise.resolve();
  api=null;
  const closing=disconnect();
- view=null;myRole='';signature='';seats={};claimStep=0;
+ view=null;myRole='';seats={};claimStep=0;
  $('room').style.display='none';$('claim').style.display='flex';$('claimGrid').replaceChildren();
  $('chatList').replaceChildren();$('chatInput').value='';$('topicInput').value='';
  statusLine(t('leftRoom'));
@@ -751,6 +756,7 @@ async function leave(release=true,error=null){
 }
 $('switchBtn').onclick=$('leaveBtn').onclick=()=>leave();
 window.addEventListener('pagehide',()=>leave());
+window.addEventListener('offline',()=>{if(myRole&&!recovering)recover()});
 $('retry').textContent=tr('Reconnect audio','重连语音');
 $('retry').onclick=()=>connectMedia();
 $('claimGrid').replaceChildren();
