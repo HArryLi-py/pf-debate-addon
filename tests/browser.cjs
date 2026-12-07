@@ -108,6 +108,7 @@ const { chromium } = require("playwright"),
       $("invite").value = "test";
       credentials=async()=>({key:'test'});
       openRoom = async () => ({
+        number:"1234 5678 9012",
         request: async a=>{
           if(a.op==='lobby')return {created:true,taken:[]};
           if(a.op==='token')return {uid:101,channel:a.team?'private':'public'};
@@ -129,19 +130,22 @@ const { chromium } = require("playwright"),
         hidden: $("permPanel").hidden,
         display: $("timerNum").textContent,
       };
-      await toggleDevice("all");
+      result.title=document.title;
+      result.controls=["micAllBtn","micTeamBtn","camBtn"].every(id=>!$(id).hidden&&!$(id).disabled&&$(id).querySelector("svg"));
+      await $("micAllBtn").onclick();
+      result.live=$("micAllBtn").getAttribute("aria-pressed");
       result.mode = mode;
       v.Pro.end = Date.now() + 10000;
       sub();
       result.muted = !mic;
       await toggleDevice("all");
       result.blocked = !mic;
-      await toggleDevice("team");
+      await $("micTeamBtn").onclick();
       result.team = mode;
-      await toggleDevice("camera");
+      await $("camBtn").onclick();
       result.privateCameraBlocked=!cam;
       v.Pro.end=0;sub();
-      await toggleDevice("camera");
+      await $("camBtn").onclick();
       v.members.c={id:202,role:"Con-2",name:"C"};sub();
       result.cameraKept=!!cam;
       v.phase=2;sub();
@@ -153,6 +157,7 @@ const { chromium } = require("playwright"),
     console.log(result, errors);
     assert.deepEqual(errors, []);
     assert.deepEqual(result, {
+      title:"Debate room #1234 5678 9012",controls:true,live:"true",
       connections: 2,
       devices: 3,privateCameraBlocked:true,cameraKept:true,outOfTurnBlocked:true,
       hidden: true,
