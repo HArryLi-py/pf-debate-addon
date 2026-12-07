@@ -214,6 +214,21 @@ dialog button,#codesBtn{cursor:pointer;background:#215bbd;color:white;padding:9p
  .room:has(#aiDisclosure:not([hidden])) .timer-num{font-size:42px}
  .room:has(#aiDisclosure:not([hidden])) .chat-bar{height:102px}
 }
+#evPage{padding:18px 0;font-size:var(--body)}
+#evPage label,#evPage summary{display:block;margin-top:14px;font-weight:550}
+#evPage summary{cursor:pointer;color:var(--accent)}
+#evHelp,#evOrigin,#evPage article p{font-size:13px;color:var(--dim);line-height:1.6}
+#evForm{display:flex;gap:8px;margin-top:12px}
+#flowPanel #evQuery,#evPage textarea{width:100%;min-width:0;padding:11px 13px;border-radius:14px;border:1px solid var(--edge);color:var(--ink);background:var(--base);font:inherit}
+#evPage textarea{resize:vertical;margin-top:6px}
+#flowPanel #evSearch{white-space:nowrap;background:var(--blue);color:#0c3354;padding-inline:18px}
+#flowPanel #evWeb,#flowPanel .evJump,#evPage a{color:var(--accent);font-size:13px}
+#flowPanel .evJump{background:var(--wash);margin-top:7px;padding:5px 13px}
+#evStatus,#evVerdict,#evPage .evCheck{color:var(--accent);font-size:13px}
+#evResults article{overflow-wrap:anywhere}
+#evPage a{display:inline-block;margin-top:6px}
+#evPage details p{max-height:190px;overflow:auto}
+@media(max-width:530px){#flowPanel nav{gap:10px;font-size:13px}#flowStamp{display:none}}
 </style>
 </head>
 <body>
@@ -241,8 +256,17 @@ dialog button,#codesBtn{cursor:pointer;background:#215bbd;color:white;padding:9p
  <header><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="pfSpectrum" x1="0" x2="1" y1="0.2" y2="0.8"><stop stop-color="#19a9cb"/><stop offset=".42" stop-color="#337afa"/><stop offset=".75" stop-color="#9665e5"/><stop offset="1" stop-color="#ed7497"/></linearGradient></defs><path d="M3 14v4M9.5 8v16M16 3v26M22.5 10v12M29 14v4" stroke="url(#pfSpectrum)" stroke-width="4.4" stroke-linecap="round"/></svg><h2 id="flowTitle"></h2><button id="flowStart"></button><button id="prefOpen" class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M10 2h4l.7 2.7 2 .9 2.5-1.2 2.2 3.6-2 2.1v3.8l2 2.1-2.2 3.6-2.5-1.2-2 .9L14 22h-4l-.7-2.7-2-.9-2.5 1.2L2.6 16l2-2.1v-3.8L2.6 8l2.2-3.6 2.5 1.2 2-.9Z"/></svg></button><button id="flowClose" class="icon" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></header>
  <div id="flowMatch"><div id="flowTopic"></div><div id="flowStage"><div><div id="flowPhase"></div><div id="flowSpeaking"></div></div><span id="flowClock"></span></div></div>
  <section class="flowActions"><p id="flowStatus" role="status"></p><button id="flowRefresh"></button></section>
- <nav><button id="flowSummary"></button><button id="flowSources"></button><span id="flowStamp" role="status"></span></nav>
- <div id="flowScroll"><div id="flowCards"></div><div id="flowLines" hidden></div></div>
+ <nav><button id="flowSummary"></button><button id="flowSources"></button><button id="evTab"></button><span id="flowStamp" role="status"></span></nav>
+ <div id="flowScroll"><div id="flowCards"></div><div id="flowLines" hidden></div>
+  <section id="evPage" hidden>
+   <h3 id="evTitle"></h3><p id="evHelp"></p>
+   <form id="evForm"><input id="evQuery" minlength="3" maxlength="240" required autocomplete="off"><button id="evSearch"></button></form>
+   <button id="evWeb"></button><span id="evOrigin"></span>
+   <label for="evQuote" id="evQuoteLabel"></label><textarea id="evQuote" rows="2" maxlength="3000"></textarea>
+   <p id="evStatus" role="status"></p><div id="evResults"></div>
+   <label id="evSourceLabel" for="evSource"></label><textarea id="evSource" rows="4" maxlength="50000"></textarea>
+   <p id="evVerdict" role="status"></p>
+  </section></div>
  <div id="flowBottom">
  <form id="flowForm"><select id="flowSeat" aria-label="Speaker"><option>Pro-1</option><option>Pro-2</option><option>Con-1</option><option>Con-2</option></select><input id="flowNote" maxlength="750" required><button id="flowAdd"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button></form>
  <div id="flowNotice"></div><div id="flowFoot"></div></div>
@@ -549,10 +573,10 @@ const flowOn=()=>myRole==='Judge'&&!!uid&&view?.ai===uid;
 const clipOK=key=>flowOn()&&!recovering&&!prep()&&view.members[key]?.consent===view.aiRun&&allowed(view.members[key]?.role);
 let judgeWindow=null;
 const prefOptions={
- language:['auto','zh','en'],interval:['25','40','60','manual'],focus:['balanced','clash','rebuttal','weigh'],
+ spoken:['auto','en','zh'],language:['auto','zh','en'],interval:['25','40','60','manual'],focus:['balanced','clash','rebuttal','weigh'],
  theme:['auto','light','dark'],size:['14','15','17']
 };
-const prefDefault={language:'auto',interval:'40',focus:'balanced',theme:'auto',size:'15'};
+const prefDefault={spoken:'auto',language:'auto',interval:'40',focus:'balanced',theme:'auto',size:'15'};
 const prefKey='pf.judge.preferences.v1';
 function loadPrefs(){
  const p={...prefDefault};
@@ -593,6 +617,7 @@ function initSettings(){
  $('prefOpen').title=t;$('prefOpen').setAttribute('aria-label',t);$('prefTitle').textContent=t;
  $('prefBack').setAttribute('aria-label',tr('Cancel and go back','取消并返回'));
  $('prefAnalysis').textContent=tr('Debate analysis','辩论分析');$('prefDisplay').textContent=tr('Appearance','外观');
+ prefField('analysisFields','spoken',tr('Speech recognition','语音识别'),tr('Select English for an English-only round.','全英文比赛可锁定英语，减少短句语种误判。'),[tr('Auto-detect','自动识别'),'English','中文']);
  prefField('analysisFields','language',tr('Analysis language','分析语言'),tr('Transcripts stay in the original language.','发言片段保留原语言。'),[tr('Match room','跟随房间'),'简体中文','English']);
  prefField('analysisFields','interval',tr('Refresh interval','自动更新'),tr('Only when new segments arrive. Manual mode still transcribes.','仅有新发言时更新。手动模式仍会转写。'),['25','40','60'].map(n=>n+tr(' seconds',' 秒')).concat(tr('Manual','仅手动')));
  prefField('analysisFields','focus',tr('PF focus','分析重点'),tr('Emphasize one area in the next report.','下一次分析会优先展开所选内容。'),[tr('Balanced','综合分析'),tr('Clash','核心交锋'),tr('Rebuttals','反驳与回应'),tr('Weighing','影响权衡')]);
@@ -662,7 +687,147 @@ function monitorRoom(){
  const scheduled=PHASES[view.phase-1].pub.join(' · ');
  $('flowSpeaking').textContent=recovering?tr('Room reconnecting','主窗口重连中'):side?tr('Private prep · capture paused','队内准备 · 暂停采集'):speaking.length?tr('Speaking · ','正在发言 · ')+speaking.join(' · '):tr('Scheduled · ','本阶段发言 · ')+scheduled;
 }
+// The only upstream is the bibliographic registry. Never fetch a user URL.
+const cleanEvidence = (s, limit=350) => String(s || "").replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim().slice(0,limit);
+const isDOI = s => /^10\.\d{4,9}\/\S+$/i.test(s);
+function reference(work) {
+  if (!isDOI(work?.DOI) || !work.title?.[0]) return null;
+  const authors = (work.author || []).slice(0,4).map(a=>cleanEvidence(a.family || a.name,60)).filter(Boolean);
+  const updates = work["updated-by"] || [];
+  return {
+    title:cleanEvidence(work.title[0]), doi:work.DOI.slice(0,240), authors,
+    year:work.published?.["date-parts"]?.[0]?.[0] || null,
+    journal:cleanEvidence(work["container-title"]?.[0] || work.publisher,140),
+    abstract:cleanEvidence(work.abstract,4500),
+    updates:updates.slice(0,3).map(item=>cleanEvidence(item.type,50))
+  };
+}
+async function searchEvidence(input, request=fetch) {
+  const query=input.trim().replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i,"");
+  const exact=isDOI(query);
+  const url=new URL("https://api.crossref.org/works");
+  if(exact)url.pathname+="/"+encodeURIComponent(query);
+  else{
+    url.searchParams.set("query.bibliographic",query);
+    url.searchParams.set("rows","5");
+    url.searchParams.set("select","DOI,title,author,published,container-title,publisher,abstract");
+  }
+  const response=await request(url,{redirect:"error",credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(15000)});
+  if(response.status===404 && exact)return {exact,items:[]};
+  if(response.status===429)throw Error("rate");
+  if(!response.ok)throw Error("registry");
+  const {message}=await response.json();
+  const items=(exact?[message]:message.items).map(reference).filter(Boolean);
+  return {exact,items:items.filter(item=>!exact||item.doi.toLowerCase()===query.toLowerCase())};
+}
+
+let searchRevision=0;
+function evidenceLink(label,url){
+ const link=flowElement('a',label);
+ link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+ return link;
+}
+function evidenceClear(){
+ searchRevision++;
+ $('evResults').replaceChildren();
+ $('evStatus').textContent=$('evVerdict').textContent=$('evOrigin').textContent='';
+ $('evQuery').value=$('evQuote').value=$('evSource').value='';
+ $('evSearch').disabled=false;
+}
+function openEvidence(line){
+ if(myRole!=='Judge')return;
+ if(line){
+   evidenceClear();
+   $('evQuote').value=line.text;
+   $('evQuery').value=line.text.slice(0,240);
+   $('evOrigin').textContent='#'+line.id+' · '+line.role+' · '+phaseName(PHASES[line.phase-1]);
+ }
+ for(const key of ['flowCards','flowLines','flowForm'])$(key).hidden=true;
+ for(const key of ['flowSummary','flowSources'])$(key).classList.remove('current');
+ $('evTab').classList.add('current');
+ $('evPage').hidden=false;
+ $('flowBottom').hidden=true;
+ $('flowScroll').scrollTop=0;
+ $('evQuery').focus({preventScroll:true});
+}
+function compareEvidence(original,quote){
+ const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/\s+/g,' ').trim();
+ const body=normalize(original),fragment=normalize(quote);
+ if(!fragment||!body)return '';
+ if(fragment.length<8)return tr('Use a longer quotation.','请提供更完整的引文。');
+ const numbers=fragment.match(/[-+]?\d[\d,]*(?:\.\d+)?\s*%?/g)||[];
+ const tokens=s=>s.replace(/[,\s]/g,'');
+ const actual=new Set((body.match(/[-+]?\d[\d,]*(?:\.\d+)?\s*%?/g)||[]).map(tokens));
+ const missing=numbers.map(tokens).filter(n=>!actual.has(n));
+ if(missing.length)return tr('Check numbers absent from this passage · ','这段材料中缺少以下数字，请核对单位和口径 · ')+[...new Set(missing)].join(', ');
+ if(body.includes(fragment))return tr('Quotation located. Review surrounding context, scope and causation.','找到相同引文。请继续核对前后文、研究范围与因果关系。');
+ return tr('No continuous match. Check the full text, paraphrase, translation or transcript.','未找到连续匹配。请核对全文、改述、翻译或转写误差。');
+}
+function comparePasted(){
+ $('evVerdict').textContent=compareEvidence($('evSource').value,$('evQuote').value);
+}
+function showReference(item){
+ const card=document.createElement('article'),title=flowElement('h3',item.title);
+ const meta=[item.authors.join(', '),item.year,item.journal].filter(Boolean).join(' · ');
+ card.append(title,flowElement('p',meta),evidenceLink('DOI · '+item.doi,'https://doi.org/'+encodeURI(item.doi).replaceAll('#','%23').replaceAll('?','%3F')));
+ if(item.updates.length)card.append(flowElement('p',tr('Publisher updates · ','出版更新 · ')+item.updates.join(', ')));
+ if(item.abstract){
+   const details=document.createElement('details');
+   details.append(flowElement('summary',tr('Read indexed abstract','查看收录摘要')),flowElement('p',item.abstract));
+   card.append(details);
+   const verdict=flowElement('p','');verdict.className='evCheck';
+   const refresh=()=>{const result=compareEvidence(item.abstract,$('evQuote').value);verdict.textContent=result?tr('Abstract · ','摘要比对 · ')+result:''};
+   card.append(verdict);card.refreshQuote=refresh;refresh();
+ }else card.append(flowElement('p',tr('Abstract unavailable. Check the source via DOI.','未收录摘要，请打开 DOI 核对原文。')));
+ return card;
+}
+function initEvidence(){
+ $('evTab').textContent=tr('Evidence','证据核查');
+ $('evTitle').textContent=tr('Find the source','查找证据出处');
+ $('evHelp').textContent=tr('Search sends only your query to Crossref. Check the original for context.','点击搜索仅向 Crossref 提交检索词。论文收录情况和原文含义需分别核对。');
+ $('evQuery').placeholder=tr('Author, year, paper title or DOI','作者、年份、论文标题或 DOI');
+ $('evSearch').textContent=tr('Search','搜索');
+ $('evWeb').textContent=tr('Search the web ↗','网页搜索 ↗');
+ $('evQuoteLabel').textContent=tr('Quoted words or claim','场上引文或主张');
+ $('evSourceLabel').textContent=tr('Original passage · local comparison','粘贴原文 · 本地比对');
+ $('evQuote').placeholder=tr('Paste the actual quote or pick a speech segment.','粘贴引文，或从发言片段中选择「核查」。');
+ $('evSource').placeholder=tr('Paste the relevant paragraph from the source.','从原始来源复制包含上下文的段落。');
+ $('evWeb').onclick=()=>{
+   const q=$('evQuery').value.trim();if(!q)return $('evQuery').focus();
+   judgeWindow.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener,noreferrer');
+ };
+ $('evTab').onclick=()=>openEvidence();
+ $('evSource').oninput=comparePasted;
+ $('evQuote').oninput=()=>{
+   comparePasted();
+   for(const card of $('evResults').children)card.refreshQuote?.();
+ };
+ $('evQuery').oninput=()=>{
+   searchRevision++;$('evSearch').disabled=false;$('evResults').replaceChildren();$('evStatus').textContent='';
+ };
+ $('evForm').onsubmit=async event=>{
+   event.preventDefault();
+   const query=$('evQuery').value.trim();
+   if(query.length<3||myRole!=='Judge')return;
+   const revision=++searchRevision;
+   $('evResults').replaceChildren();$('evSearch').disabled=true;
+   $('evStatus').textContent=tr('Checking Crossref…','正在查询 Crossref…');
+   try{
+     const data=await searchEvidence(query);
+     if(revision!==searchRevision)return;
+     $('evStatus').textContent=!data.items.length?tr('No record found. Try another title or web search.','本次未查到记录，请换用标题或网页搜索。'):
+       data.exact?tr('DOI record confirmed · check title and authors','已查到对应 DOI 登记，请核对作者和标题'):tr('Possible sources · verify the citation','候选来源 · 请核对引用');
+     $('evResults').replaceChildren(...data.items.map(showReference));
+   }catch(e){
+     if(revision===searchRevision)$('evStatus').textContent=e.message==='rate'?tr('Retry in a minute.','请一分钟后重试。'):tr('Registry unavailable. Try web search or paste the original.','暂时无法查询数据库，可使用网页搜索或粘贴原文。');
+   }finally{if(revision===searchRevision)$('evSearch').disabled=false}
+ };
+}
+initEvidence();
+
 function tabFlow(sources){
+ $('evTab').classList.remove('current');$('evPage').hidden=true;$('flowBottom').hidden=false;
+ $('flowForm').hidden=!flowOn();
  $('flowCards').hidden=sources;$('flowLines').hidden=!sources;
  $('flowSources').classList.toggle('current',sources);$('flowSummary').classList.toggle('current',!sources);
  $('flowScroll').scrollTop=0;
@@ -784,6 +949,8 @@ function addClip(line){
  transcript.push(line);transcript.sort((a,b)=>a.id-b.id);
  const el=document.createElement('article');el.id='clip-'+line.id;
  el.append(flowElement('h3','#'+line.id+' · '+line.role+' · '+phaseName(PHASES[line.phase-1])+' · '+line.time+(line.manual?tr(' · Note',' · 笔记'):'')),flowElement('p',line.text));
+ const check=flowElement('button',tr('Check evidence','核查证据'));
+ check.className='evJump';check.onclick=()=>openEvidence(line);el.append(check);
  $('flowLines').insertBefore(el,$('flowLines').children[transcript.length-transcript.indexOf(line)-1]||null);
  drawFlow();queueFlow();
 }
@@ -812,7 +979,7 @@ async function flushClip(c){
  const ver=flowVersion,id=++flowSerial;
  flowInFlight++;drawFlow();
  try{
-   const result=await api.request({op:'speech',speaker:c.key,run:view.aiRun,epoch:view.epoch,audio:wav64(parts,rate,size)});
+   const result=await api.request({op:'speech',spoken:prefs.spoken,speaker:c.key,run:view.aiRun,epoch:view.epoch,audio:wav64(parts,rate,size)});
    if(ver===flowVersion&&view?.members[c.key]?.consent===view.aiRun)addClip({id,role:c.role,phase:c.phase,time,text:result.text});
  }catch(e){if(ver===flowVersion&&e.message!=='denied')showFlowError(e)}
  finally{if(ver===flowVersion){flowInFlight--;drawFlow()}}
@@ -846,7 +1013,9 @@ function syncFlow(){
      if(energy/samples.length>0.000009){c.voiced+=samples.length;c.quiet=0}else c.quiet+=samples.length;
      if(!c.size)c.time=new Date().toLocaleTimeString([], {hour12:false});
      c.parts.push(samples.slice());c.size+=samples.length;
-     if(c.size>=c.rate*11||(c.size>=c.rate*4&&c.quiet>c.rate*.55))flushClip(c);
+     // Prefer a clause boundary before cutting a fast, uninterrupted speech.
+     const pause=c.size>=c.rate*9 ? .20 : .55;
+     if(c.size>=c.rate*12||(c.size>=c.rate*4&&c.quiet>c.rate*pause))flushClip(c);
    },4096)}catch(e){captures.delete(track);showFlowError(e)}
  }
  drawFlow();
@@ -857,7 +1026,7 @@ function clearFlow(erase){
  clearTimeout(flowTimer);flowTimer=null;
  if(erase){
    transcript=[];flowReport={};flowSerial=0;
-   $('flowStamp').textContent='';$('flowNote').value='';$('flowLines').replaceChildren();paintReport();tabFlow(false);flowPanel(false);
+   evidenceClear();$('flowStamp').textContent='';$('flowNote').value='';$('flowLines').replaceChildren();paintReport();tabFlow(false);flowPanel(false);
  }
 }
 $('aiBtn').onclick=()=>{if(myRole==='Judge'){flowPanel(true)}};
