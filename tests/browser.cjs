@@ -41,6 +41,17 @@ const { chromium } = require("playwright"),
     assert.equal(a.save, "append");
     assert.match(a.link, /lang=zh#room=doc-demo/);
     assert.equal(a.status, "pong");
+    await p.click("#phoneToggle");
+    const qr=async()=>p.evaluate(()=>$("phoneCanvas").toDataURL());
+    const originalQR=await qr();
+    assert(originalQR.length>1000);
+    await p.fill("#roomCode","PF / 甲 + 2026");
+    assert.notEqual(await qr(),originalQR);
+    assert.equal(new URLSearchParams(new URL(await p.getAttribute("#audioLink","href")).hash.slice(1)).get("room"),"PF / 甲 + 2026");
+    await p.fill("#roomCode","");
+    assert.equal(await qr(),originalQR);
+    await p.click("#phoneToggle");
+    assert(await p.isHidden("#phonePanel"));
     assert.equal(a.end, "success");
     assert.deepEqual(a.times, ["02:59", "03:59"]);
     await p.goto("about:blank");
@@ -130,6 +141,9 @@ const { chromium } = require("playwright"),
         hidden: $("permPanel").hidden,
         display: $("timerNum").textContent,
       };
+      $("qrOpen").click();
+      result.inviteQR=$("qrDialog").open&&$("qrCanvas").width>160;
+      $("qrClose").click();
       result.title=document.title;
       result.controls=["micAllBtn","micTeamBtn","camBtn"].every(id=>!$(id).hidden&&!$(id).disabled&&$(id).querySelector("svg"));
       await $("micAllBtn").onclick();
@@ -157,7 +171,7 @@ const { chromium } = require("playwright"),
     console.log(result, errors);
     assert.deepEqual(errors, []);
     assert.deepEqual(result, {
-      title:"Debate room #1234 5678 9012",controls:true,live:"true",
+      inviteQR:true,title:"Debate room #1234 5678 9012",controls:true,live:"true",
       connections: 2,
       devices: 3,privateCameraBlocked:true,cameraKept:true,outOfTurnBlocked:true,
       hidden: true,
