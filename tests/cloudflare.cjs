@@ -83,7 +83,7 @@ async function run(){
   await until(()=>p.view.Pro.end>0);
   await j.send('stopPrep');
   await c.send('chat',{text:'integration'});
-  await until(()=>p.view.chat?.[0].text==='integration');
+  await until(()=>p.view.chat?.[0]?.text==='integration');
   if(process.argv.includes('--test-media')){
     const pub=await p.send('token'),pro=await p.send('token',{team:true}),con=await c.send('token',{team:true});
     assert.match(pro.token,/^007/);

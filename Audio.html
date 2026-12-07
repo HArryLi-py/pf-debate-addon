@@ -638,7 +638,8 @@ let generation=0,mediaVersion=0,media=[],mode='',mic,cam,deviceBusy=false;
 const now=()=>Date.now()+offset;
 const left=c=>Math.max(0,Math.ceil((c.end?c.end-now():c.ms)/1000));
 const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
-const prep=()=>!!(view?.Pro.end||view?.Con.end);
+const prepSide=()=>view?.Pro.end?'Pro':view?.Con.end?'Con':'';
+const prep=()=>!!prepSide();
 function statusLine(msg,err=false){
  const el=$(myRole?'stLine':'claimStatus');el.textContent=msg;el.className=(myRole?'st':'cs')+(err?' err':'');
 }
@@ -908,7 +909,7 @@ function flowPanel(open){
 function monitorRoom(){
  if(!judgeWindow||!view||myRole!=='Judge')return;
  if(judgeWindow.closed){parkFlow(judgeWindow);return}
- const side=view.Pro.end?'Pro':view.Con.end?'Con':'';
+ const side=prepSide();
  const clock=side?view[side]:view.timer;
  $('flowClock').textContent=fmt(left(clock));
  $('flowTopic').textContent=view.topic||t('waitingTopic');
@@ -1437,10 +1438,10 @@ function render(){
  $('simBtn').hidden=$('resetBtn').hidden=!judge;
  $('simBtn').textContent=v.sim?tr('End simulation','结束模拟'):t('sim4');
  $('autoAdvBtn').textContent=t(v.auto?'autoAdvOn':'autoAdv');
- $('phPrev').disabled=v.phase===1;$('phNext').disabled=v.phase===11;
+ $('phPrev').disabled=prep()||v.phase===1;$('phNext').disabled=prep()||v.phase===PHASES.length;
  $('phaseBadge').textContent=tr('Speech','赛段')+'  '+v.phase+' / '+PHASES.length;
 
- $('nowSpeaking').textContent=phaseName(phase);
+ $('nowSpeaking').textContent=prep()?t(prepSide().toLowerCase()+'Prep'):phaseName(phase);
  $('scheduleTitle').textContent=tr('Round order','完整赛程');
  for(const [id,en,zh] of [['phPrev','Previous','上一段'],['phNext','Next','下一段'],['tStart','Start','开始'],['tPause','Pause','暂停'],['tReset','Restart timer','重置计时']]){
    $(id).title=tr(en,zh);$(id).setAttribute('aria-label',tr(en,zh));
@@ -1450,7 +1451,7 @@ function render(){
  $('stopPrepBtn').textContent=tr('End prep','结束准备');
  $('switchBtn').textContent=tr('Seats','换座位');
  if(!v.sim)$('simBtn').textContent=tr('Simulate','模拟比赛');
- $('nextUp').textContent=prep()?tr('Private team prep','队内准备'):tr('Floor · ','发言席 · ')+phase.pub.join(' / ')+(PHASES[v.phase]?'   ·   '+tr('Next ','接下来 ')+phaseName(PHASES[v.phase]):'');
+ $('nextUp').textContent=prep()?tr('Private prep · Resume ','队内准备 · 返回 ')+phaseName(phase)+' '+fmt(left(v.timer)):tr('Floor · ','发言席 · ')+phase.pub.join(' / ')+(PHASES[v.phase]?'   ·   '+tr('Next ','接下来 ')+phaseName(PHASES[v.phase]):'');
  $('phaseSeq').replaceChildren(...PHASES.map(p=>{
    const el=document.createElement('div');el.textContent=p.n+'. '+phaseName(p)+' ('+fmt(p.sec)+')';
    if(p.n===v.phase)el.setAttribute('aria-current','step');return el;
@@ -1485,14 +1486,15 @@ function drawClock(){
  if(!view)return;
  monitorRoom();
  if(api?.interrupted&&!recovering){recover();return}
- const v=view,sec=left(v.timer);
+ const v=view,sideInPrep=prepSide(),sec=left(sideInPrep?v[sideInPrep]:v.timer);
  $('timerNum').textContent=fmt(sec);$('timerNum').className='timer-num'+(sec<=30?' warn':'')+(sec===0?' done':'');
- $('progFill').style.width=100*sec/PHASES[v.phase-1].sec+'%';
+ $('progFill').style.width=100*sec/(sideInPrep?180:PHASES[v.phase-1].sec)+'%';
  for(const side of ['Pro','Con']){
    const rem=left(v[side]),prefix=side.toLowerCase()+'Prep';
    $(prefix).textContent=t(prefix)+' '+fmt(rem);$(prefix+'Btn').disabled=!rem||prep()||!!v.timer.end;
  }
  $('stopPrepBtn').disabled=!prep();
+ $('tReset').disabled=prep();
  $('tStart').disabled=prep()||!!v.timer.end;
  $('tPause').disabled=!v.timer.end;
  if(!recovering&&!ticking&&[v.timer,v.Pro,v.Con].some(c=>c.end&&c.end<=now())){

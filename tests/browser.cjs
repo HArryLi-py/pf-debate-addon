@@ -152,6 +152,7 @@ const { chromium } = require("playwright"),
       v.Pro.end = Date.now() + 10000;
       sub();
       result.muted = !mic;
+      result.prepUI=$("phNext").disabled&&$("tReset").disabled&&$("timerNum").textContent==="00:10"&&$("nowSpeaking").textContent.includes("Prep");
       await toggleDevice("all");
       result.blocked = !mic;
       await $("micTeamBtn").onclick();
@@ -162,6 +163,7 @@ const { chromium } = require("playwright"),
       await $("camBtn").onclick();
       v.members.c={id:202,role:"Con-2",name:"C"};sub();
       result.cameraKept=!!cam;
+      result.clockRestored=$("timerNum").textContent==="04:00"&&!$("phNext").disabled;
       v.phase=2;sub();
       await toggleDevice("all");
       result.outOfTurnBlocked=!mic;
@@ -177,7 +179,7 @@ const { chromium } = require("playwright"),
       hidden: true,
       display: "04:00",
       mode: "all",
-      muted: true,
+      muted: true,prepUI:true,clockRestored:true,
       blocked: true,
       team: "team",
       writes: ["join", "leave"],
