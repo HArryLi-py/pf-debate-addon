@@ -24,3 +24,30 @@ test("speech language independent of analysis language and PF strategy context p
   const prompt=flowMessages({phase:1},{lines:[],zh:true})[0].content;
   for(const word of ["double turns","citation","counterplans","collapse","Simplified Chinese"])assert.ok(prompt.includes(word));
 });
+
+const page=require("node:fs").readFileSync("Audio.html","utf8");
+const detector=page.slice(page.indexOf("function evidenceParts"),page.indexOf("function refreshEvidence"));
+const {evidenceParts,collectEvidence}=require("node:vm").runInNewContext(detector+"\n({evidenceParts,collectEvidence})");
+test("split independent English and Chinese citations without breaking decimals or author names",()=>{
+  const parts=evidenceParts("Dr. Smith et al. (2022) found a 3.7% decline. Jones ’23 finds the opposite; 调查显示，增幅为百分之三。");
+  assert.equal(parts.length,3);
+  assert.equal(parts[0].year,"2022");
+  assert.match(parts[0].text,/Dr\. Smith et al\..*3\.7%/);
+  assert.equal(parts[1].year,"’23");
+  assert.equal(parts[2].source,true);
+  assert.equal(evidenceParts("In summary, weigh our impact first. We have 30 seconds for prep.").length,0);
+  assert.equal(evidenceParts("Costs fell by twenty percent.")[0].source,false);
+  assert.equal(evidenceParts("According to Jones, prices fell, but according to Chan, prices rose.").length,2);
+});
+test("combine split attribution and statistic only for adjacent speech of one seat and phase",()=>{
+  const base={phase:1,role:"Pro-1"};
+  const a={...base,id:1,text:"According to Smith (2023), attendance rose by"};
+  const b={...base,id:2,text:"12% in rural districts."};
+  const rows=collectEvidence([a,b]);
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].text,a.text+"\n"+b.text);
+  assert.equal(a.text.endsWith("by"),true);
+  for(const change of [{phase:2},{role:"Con-1"},{manual:true}])
+    assert.equal(collectEvidence([a,{...b,...change}]).length,2);
+  assert.equal(collectEvidence([]).length,0);
+});

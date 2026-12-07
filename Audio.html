@@ -20,7 +20,7 @@ function t(i){if(i>=U.length){window._af=true;return}var s=document.createElemen
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--font);font-size:14px;color:var(--fg);background:var(--bg);height:100vh;display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
 /* Claim */
-.claim{position:fixed;inset:0;background:url('background5.jpeg') center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;padding:20px}
+.claim{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 10%,#ddebff,transparent 75%),#f5f8fd;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;padding:20px}
 .claim-card{background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:24px;padding:36px 32px 28px;box-shadow:0 8px 32px rgba(0,0,0,.15);max-width:380px;width:100%;position:relative;overflow:hidden}
 .claim-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--pro),var(--accent),var(--con))}
 .claim-icon{font-size:48px;text-align:center;margin-bottom:8px}
@@ -204,16 +204,14 @@ dialog button,#codesBtn{cursor:pointer;background:#215bbd;color:white;padding:9p
 .footer:has(#aiDisclosure:not([hidden])){flex-wrap:wrap}
 
 .footer .st{min-width:110px}
-@media(min-width:741px) and (max-height:900px){
- .room:has(#aiDisclosure:not([hidden])) .team{justify-content:safe center;gap:5px;padding:6px;overflow:auto}
- .room:has(#aiDisclosure:not([hidden])) .team .avatar{width:clamp(58px,9vh,84px);height:clamp(58px,9vh,84px);font-size:26px}
- .room:has(#aiDisclosure:not([hidden])) .judge-row .debater{display:flex;align-items:center;gap:10px}
- .room:has(#aiDisclosure:not([hidden])) .judge-row .avatar{width:40px;height:40px;font-size:20px}
- .room:has(#aiDisclosure:not([hidden])) .judge-row{padding:4px}
- .room:has(#aiDisclosure:not([hidden])) .center-panel{gap:5px;padding:7px}
- .room:has(#aiDisclosure:not([hidden])) .timer-num{font-size:42px}
- .room:has(#aiDisclosure:not([hidden])) .chat-bar{height:102px}
-}
+.evHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#flowPanel .evHead button{color:var(--accent);background:var(--wash);font-size:13px}
+#evIntro{font-size:13px;color:var(--dim);margin:10px 0 16px}
+#flowPanel .evRow{display:grid;gap:6px;width:100%;text-align:left;border-radius:0;padding:16px 6px;border-top:1px solid var(--edge);overflow-wrap:anywhere;white-space:pre-line}
+#flowPanel .evRow strong{font-size:13px;color:var(--proInk);font-variant-numeric:tabular-nums}
+#flowPanel .evRow.con strong{color:var(--conInk)}
+.evRow small{color:var(--dim)}
+#evTitle{margin-top:16px}
 #evPage{padding:18px 0;font-size:var(--body)}
 #evPage label,#evPage summary{display:block;margin-top:14px;font-weight:550}
 #evPage summary{cursor:pointer;color:var(--accent)}
@@ -229,6 +227,90 @@ dialog button,#codesBtn{cursor:pointer;background:#215bbd;color:white;padding:9p
 #evPage a{display:inline-block;margin-top:6px}
 #evPage details p{max-height:190px;overflow:auto}
 @media(max-width:530px){#flowPanel nav{gap:10px;font-size:13px}#flowStamp{display:none}}
+/* Voice room */
+.room{--pro:#225cb5;--con:#af3657;--ok:#087158;--fg:#182a43;--muted:#536681;--line:#dce5f0;--bg:#f3f7fc;background:var(--bg);color:var(--fg);min-height:0;scrollbar-color:#c5d4e7 transparent}
+.room :focus-visible{outline:3px solid #4278bc;outline-offset:2px}
+.room .topic-bar{display:grid;grid-template-columns:1fr 3fr 1fr;align-items:center;padding:14px 24px;gap:14px;box-shadow:none}
+.brand{display:flex;align-items:center;gap:8px;color:#245fba;font-size:18px;font-weight:650;white-space:nowrap}
+.room .topic{font-size:clamp(17px,1.65vw,23px);font-weight:600;overflow-wrap:anywhere;text-wrap:balance;max-height:4.2em;overflow:auto}
+.room .vs{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.room .judge-row{border:0;background:transparent;padding:8px}
+.judge-row .debater{display:flex;gap:10px;align-items:center;max-width:100%}
+.room .judge-row .avatar{width:34px;height:34px;background:#ffebbf;color:#774600;font-size:16px;flex:none}
+.room .judge-row .name,.room .judge-row .perm{font-size:14px;margin:0}
+.room .judge-row .perm{color:var(--muted);order:-1;white-space:nowrap}
+.room .judge-row .audio-bar{order:3;margin:0;width:48px}
+.room .main-row{flex:1 0 auto;display:grid;grid-template-columns:1fr minmax(330px,35%) 1fr;gap:16px;padding:0 20px 14px;width:min(100%,1440px);margin:auto;overflow:visible}
+.room .team,.room .center-panel{border-radius:22px;min-width:0;padding:14px;overflow:visible;gap:8px}
+.room .team{background:var(--tint);display:grid;grid-template-rows:auto 1fr 1fr;grid-template-columns:minmax(0,1fr);color:var(--side)}
+.room .pro{--side:var(--pro);--tint:#e6efff;--face:#c6dcff}
+.room .con{--side:var(--con);--tint:#fcebf0;--face:#ffd3dd}
+.room .prepLabel{text-align:center;font-size:16px;font-variant-numeric:tabular-nums;font-weight:600;padding:4px}
+.room .team .debater{padding:10px;border-radius:16px;min-width:0}
+.room .team .debater:has(.speaking){background:#ffffffdb;box-shadow:0 3px 12px #253c660a}
+.room .team .avatar{width:clamp(64px,10vh,112px);height:clamp(64px,10vh,112px);margin:auto;font-size:30px;background:var(--face);color:var(--side);animation:none;box-shadow:none;border:0}
+.room .vacant .avatar{background:transparent;border:2px dashed var(--face);font-weight:400}
+.room .debater.audible .avatar{outline:3px solid var(--ok);outline-offset:3px}
+.room .debater .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;margin:6px 0 2px}
+.room .debater .role,.room .debater .status{font-size:13px;color:var(--muted)}
+.room .debater .status{min-height:16px}
+.room .debater:has(.speaking) .status{color:var(--side);font-weight:600}
+.room .debater.audible .status{color:var(--ok)}
+.room .audio-bar,.room .mic-pulse{height:4px;width:60px;border:0;background:#cedae7;margin:9px auto 0}
+.room .mic-pulse{margin:0}
+.room .center-panel{background:white;border:1px solid var(--line);justify-content:center}
+#phaseBadge{font-weight:600;color:var(--pro);font-size:13px}
+.room .timer-num{font-size:clamp(54px,8.6vh,80px);font-weight:600;letter-spacing:-.035em}
+.room .progress-track{height:5px;width:min(80%,280px);margin:2px 0}
+.room .progress-fill{background:#4082df}
+.room .now-speaking{font-size:19px;color:var(--fg);margin:0}
+.room .next-up{font-size:13px;line-height:1.45;text-wrap:balance}
+#schedule{font-size:13px;color:var(--pro);text-align:center}
+#schedule summary{cursor:pointer;padding:3px}
+#phaseSeq{color:var(--muted);line-height:1.8;text-align:left;max-height:150px;overflow:auto}
+#phaseSeq [aria-current]{font-weight:600;color:var(--pro)}
+.room .judge-ctrl{justify-content:center;margin-top:2px;gap:6px}
+.timerKeys{display:flex;justify-content:center;gap:6px;width:100%;margin-bottom:3px}
+.room .judge-ctrl button,.room .footer button,.room .footer #codesBtn,.room .chat-input button{font-size:13px;font-weight:550;padding:9px 13px;border-radius:24px;background:#edf3fb;color:#224776;min-height:36px;box-shadow:none;border:0;transform:none}
+.room .judge-ctrl button{padding:7px 10px}
+.room .timerKeys button{font-size:18px;width:44px;height:40px}
+.room #tStart,.room #aiBtn,.room #aiOpt,.room #chatBtn{background:#215fc0;color:white}
+.room #tStart{width:72px}
+.room #proPrepBtn,.room #conPrepBtn,.room #stopPrepBtn{color:white}
+.room .footer #leaveBtn,.room #aiStop,.room #aiOpt.on{background:#ffeaeb;color:#a02136}
+.room button[aria-pressed=true]{background:#086b56;color:white}
+.room button:disabled{opacity:.5;cursor:not-allowed}
+.room button:enabled:hover{filter:brightness(.94)}
+.room #topicInput,.room .chat-input input{max-width:100%;min-width:0;border:1px solid var(--line)!important;background:#f6f9fd;border-radius:14px!important;font:inherit!important;padding:9px 14px!important}
+.room #permLabel{color:var(--muted)!important;font-size:12px!important}
+.room .chat-bar{flex:none;height:112px;padding:6px 18px;border:0;border-top:1px solid var(--line)}
+.room .chat-head{font-size:13px;font-weight:600;border:0;padding:3px 6px}
+.room .chat-list{min-height:0;padding:0 6px;overflow-wrap:anywhere}
+.room .chat-msg{font-size:14px}
+.room .chat-input{gap:8px}
+.room .footer{padding:10px 20px;flex:none}
+.room .footer .st{font-size:12px;text-align:right;overflow-wrap:anywhere}
+@media(max-height:800px){
+ .room .team,.room .center-panel{padding:10px;gap:5px}
+ .room .team .debater{padding:7px}
+ .room .chat-bar{height:98px}
+ .room .topic-bar{padding-block:9px}
+}
+@media(max-width:800px){
+ .room .main-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 10px 10px}
+ .room .center-panel{grid-column:1/-1;grid-row:1;gap:6px;padding:14px 8px}
+ .room .topic-bar{display:flex;flex-wrap:wrap;padding:8px 14px;justify-content:space-between;gap:6px}
+ .room .topic{order:3;width:100%}
+ .room .vs{max-width:46%}
+ .room .team{padding:6px}
+ .room .team .avatar{width:56px;height:56px;font-size:22px}
+ .room .prepLabel{font-size:14px}
+ .room .footer{position:sticky;bottom:0;padding:8px;gap:5px;justify-content:center;box-shadow:0 -4px 14px #102a4508}
+ .room .footer button,.room .footer #codesBtn{padding:8px 10px;font-size:12px}
+ .room .footer .st{text-align:center}
+ .room .mic-pulse{display:none}
+ .room .chat-bar{padding-inline:6px}
+}
 </style>
 </head>
 <body>
@@ -242,7 +324,7 @@ dialog button,#codesBtn{cursor:pointer;background:#215bbd;color:white;padding:9p
 <dialog id="codesDialog"><pre id="codesText"></pre><form method="dialog"><button>OK</button></form></dialog>
 <div class="claim" id="claim">
   <div class="claim-card">
-    <div class="claim-icon">🎤</div>
+    <div class="claim-icon"><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#245fba" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M6 21v6m9-13v20M24 7v34m9-25v16m9-11v6"/></svg></div>
     <h2 id="claimTitle">个人资料</h2>
     <input id="pfName" placeholder="你的名字">
     <input id="pfAvatar" placeholder="头像 URL（可选，留空用首字母）">
@@ -259,13 +341,19 @@ dialog button,#codesBtn{cursor:pointer;background:#215bbd;color:white;padding:9p
  <nav><button id="flowSummary"></button><button id="flowSources"></button><button id="evTab"></button><span id="flowStamp" role="status"></span></nav>
  <div id="flowScroll"><div id="flowCards"></div><div id="flowLines" hidden></div>
   <section id="evPage" hidden>
+   <div id="evIndex">
+    <div class="evHead"><h3 id="evHeading"></h3><button id="evManual"></button></div>
+    <p id="evIntro"></p><div id="evRows"></div>
+   </div>
+   <div id="evDetail" hidden>
+   <div class="evHead"><button id="evBack"></button><button id="evLocate"></button></div>
    <h3 id="evTitle"></h3><p id="evHelp"></p>
    <form id="evForm"><input id="evQuery" minlength="3" maxlength="240" required autocomplete="off"><button id="evSearch"></button></form>
    <button id="evWeb"></button><span id="evOrigin"></span>
    <label for="evQuote" id="evQuoteLabel"></label><textarea id="evQuote" rows="2" maxlength="3000"></textarea>
    <p id="evStatus" role="status"></p><div id="evResults"></div>
    <label id="evSourceLabel" for="evSource"></label><textarea id="evSource" rows="4" maxlength="50000"></textarea>
-   <p id="evVerdict" role="status"></p>
+   <p id="evVerdict" role="status"></p></div>
   </section></div>
  <div id="flowBottom">
  <form id="flowForm"><select id="flowSeat" aria-label="Speaker"><option>Pro-1</option><option>Pro-2</option><option>Con-1</option><option>Con-2</option></select><input id="flowNote" maxlength="750" required><button id="flowAdd"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button></form>
@@ -280,40 +368,42 @@ dialog button,#codesBtn{cursor:pointer;background:#215bbd;color:white;padding:9p
 </aside>
 <div class="room" id="room">
   <div class="topic-bar">
+    <div class="brand"><svg viewBox="0 0 48 48" width="32" height="32" stroke="currentColor" stroke-linecap="round" stroke-width="4" aria-hidden="true"><path d="M6 21v6m9-13v20M24 7v34m9-25v16m9-11v6"/></svg>PF Debate</div>
     <div class="topic" id="topicText">等待裁判设置辩题…</div>
-    <div class="vs" id="vsLabel">Pro 正方 ◀ vs ▶ Con 反方 · 房间 <span id="roomCode" style="color:var(--pro);font-weight:600"></span></div>
+    <div class="vs" id="vsLabel">Pro 正方 ◀ vs ▶ Con 反方 · 房间 <span id="roomCode" ></span></div>
   </div>
   <div class="judge-row" id="judgeRow" style="display:none">
     <div class="debater"><div class="avatar judge" id="av-Judge">J</div><div class="audio-bar"><div class="audio-fill" id="bar-Judge"></div></div><div class="name" id="nm-Judge">裁判</div><div class="status" id="st-Judge">—</div><div class="perm" id="perm-Judge">操控 —</div></div>
   </div>
   <div class="main-row">
     <div class="team pro">
-      <div style="font-size:22px;color:var(--pro);font-weight:700;text-align:center;padding:8px;background:rgba(66,133,244,.1);border-radius:8px;width:100%" id="proPrep">Prep: 3:00</div>
+      <div class="prepLabel" id="proPrep">Prep: 3:00</div>
       <div class="debater"><div class="avatar" id="av-Pro-1">P1</div><div class="audio-bar"><div class="audio-fill" id="bar-Pro-1"></div></div><div class="name" id="nm-Pro-1">空</div><div class="role" id="role-Pro-1">Pro-1 一辩</div><div class="status" id="st-Pro-1">—</div></div>
       <div class="debater"><div class="avatar" id="av-Pro-2">P2</div><div class="audio-bar"><div class="audio-fill" id="bar-Pro-2"></div></div><div class="name" id="nm-Pro-2">空</div><div class="role" id="role-Pro-2">Pro-2 二辩</div><div class="status" id="st-Pro-2">—</div></div>
     </div>
     <div class="center-panel">
+      <div id="phaseBadge"></div>
       <div class="timer-num" id="timerNum">--:--</div>
       <div class="progress-track"><div class="progress-fill" id="progFill" style="width:100%"></div></div>
       <div class="now-speaking" id="nowSpeaking">等待开始</div>
       <div class="next-up" id="nextUp"></div>
-      <div id="phaseSeq" style="font-size:10px;color:#888;max-height:90px;overflow:auto;margin-top:4px;text-align:left;padding:0 6px;line-height:1.3;border-top:1px solid #eee"></div>
+      <details id="schedule"><summary id="scheduleTitle"></summary><div id="phaseSeq"></div></details>
       <div class="judge-ctrl" id="judgeCtrl">
-        <button id="phPrev">←</button><button id="phNext">→</button>
+        <div class="timerKeys"><button id="phPrev">←</button><button id="tStart">▶</button><button id="tPause">Ⅱ</button><button id="tReset">↺</button><button id="phNext">→</button></div>
         <button id="proPrepBtn" style="background:var(--pro)">正方 Prep</button>
         <button id="conPrepBtn" style="background:var(--con)">反方 Prep</button>
         <button id="stopPrepBtn" style="background:#5f6368">⏹ 停止 Prep</button>
         <button id="autoAdvBtn">🔗 连续</button>
-        <button id="tStart">▶</button><button id="tPause">⏸</button><button id="tReset">↺</button>
+
       </div>
-      <input id="topicInput" placeholder="辩题" style="width:260px;border:1px solid #d0d4e0;border-radius:6px;padding:4px 8px;font-size:12px;margin-top:4px">
+      <input id="topicInput" placeholder="辩题" style="width:min(92%,420px);border:1px solid #d0d4e0;border-radius:6px;padding:4px 8px;font-size:12px;margin-top:4px">
       <div id="permPanel" style="margin-top:8px;text-align:center">
         <div style="font-size:11px;color:#888;margin-bottom:4px" id="permLabel">操控权限（主持人/Judge 管理）</div>
         <div id="permBtns" style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center"></div>
       </div>
     </div>
     <div class="team con">
-      <div style="font-size:22px;color:var(--con);font-weight:700;text-align:center;padding:8px;background:rgba(234,67,53,.1);border-radius:8px;width:100%" id="conPrep">Prep: 3:00</div>
+      <div class="prepLabel" id="conPrep">Prep: 3:00</div>
       <div class="debater"><div class="avatar" id="av-Con-1">C1</div><div class="audio-bar"><div class="audio-fill" id="bar-Con-1"></div></div><div class="name" id="nm-Con-1">空</div><div class="role" id="role-Con-1">Con-1 一辩</div><div class="status" id="st-Con-1">—</div></div>
       <div class="debater"><div class="avatar" id="av-Con-2">C2</div><div class="audio-bar"><div class="audio-fill" id="bar-Con-2"></div></div><div class="name" id="nm-Con-2">空</div><div class="role" id="role-Con-2">Con-2 二辩</div><div class="status" id="st-Con-2">—</div></div>
     </div>
@@ -367,7 +457,7 @@ function applyLang(){
   $('topicInput').placeholder=t('topicInput');
   $('invite').placeholder=t('room');
 
-  $('vsLabel').innerHTML=t('vs')+' · '+t('room')+' <span id="roomCode" style="color:var(--pro);font-weight:600"></span>';
+  $('vsLabel').innerHTML=t('room')+' <span id="roomCode" ></span>';
   $('chatHead').textContent=t('chat');
   $('permLabel').textContent=t('permPanel');
   $('proPrepBtn').textContent=t('proPrep');
@@ -727,6 +817,62 @@ function evidenceLink(label,url){
  link.href=url;link.target='_blank';link.rel='noopener noreferrer';
  return link;
 }
+// Keep source detection local. A hit is a lead, never a finding of fact.
+function evidenceParts(text){
+ const cite=/\b(?:according to|as reported by|researchers?|surveys?|stud(?:y|ies)|reports? (?:by|from|found|shows?|says?)|polls?|data (?:from|shows?)|et al|published in|meta-analysis|estimates? that|doi|https?:\/\/)\b|\b[A-Z][\w'-]+(?:\s+et al\.)?[, (]+(?:19|20)\d{2}\b|(?:根据|据.{1,28}(?:称|统计|报道|显示)|研究|调查|报告|数据显示|统计局|指出|文献)/i;
+ const stat=/(?:\d[\d,.]*\s*(?:%|％|percent\b|million\b|billion\b|trillion\b|per cent\b|万人|亿|美元|倍)|[$£€]\s*\d|百分之|(?:one|two|three|\d+) (?:out of|in) \d+|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred) percent\b|10\.\d{4,9}\/\S+)/i;
+ const parts=text.split(/(?<=[。！？；;])\s*|(?<=[!?])\s+|(?<!\b(?:Dr|Mr|Ms|Prof|vs|al|U\.S|e\.g|i\.e)\.)(?<=\.)\s+|,?\s+(?=(?:and |but |while )according to\b)|，(?=根据|另据)/i);
+ const hits=[];
+ for(const raw of parts){
+   const str=raw.trim();if(!str)continue;
+   const source=cite.test(str)||/\b[A-Z][\w'-]+ (?:['’]?\d{2} )?(?:finds?|found|writes?|concludes?|reports?|estimates?|argues? that)\b/.test(str)||/\b[A-Z][\w'-]+ ['’]?\d\d\b(?![%]|\s*(?:minutes?|seconds?|percent|points?|people|dollars?|million|billion)\b)/.test(str);
+   if(!source&&!stat.test(str))continue;
+   const year=str.match(/(?<!\d)(?:19|20)\d{2}(?!\d)/)?.[0]||str.match(/\b[A-Z][\w'-]+ (['’]?\d{2})\b(?![%])/)?.[1];
+   hits.push({text:str,source,year});
+ }
+ return hits;
+}
+function collectEvidence(lines){
+ const items=[];
+ let previous;
+ for(const line of lines){
+   const parts=line.parts??=evidenceParts(line.text);
+   for(const [i,part] of parts.entries()){
+     const last=items.at(-1);
+     if(i===0&&previous&&last?.id===previous.id&&last.source&&!part.source&&
+        !line.manual&&!previous.manual&&previous.role===line.role&&previous.phase===line.phase&&
+        !/[.!?。！？;；]$/.test(last.text)&&previous.text.trim().endsWith(last.text.split('\n').at(-1))){
+       last.text+='\n'+part.text;continue;
+     }
+     items.push({...line,...part,key:line.id+'-'+i});
+   }
+   previous=line;
+ }
+ return items;
+}
+function refreshEvidence(){
+ const box=$('evRows'),items=collectEvidence(transcript);
+ $('evTab').textContent=tr('Evidence ','证据 ')+items.length;
+ $('evIntro').textContent=items.length?tr('Unverified leads from speech and notes. Select one to check its source.','以下引文和数据均待核查。点选一条，查找来源并比对原文。'):tr('Citations and statistics appear here as speakers opt in and you add notes.','开启 AI 后，已同意转写的发言和裁判笔记中的引用、数据会逐条出现在这里。');
+ const existing=new Map(Array.from(box.children,b=>[b.dataset.key,b]));
+ items.forEach((item,i)=>{
+   let b=existing.get(item.key);
+   if(!b){
+     b=flowElement('button','');b.dataset.key=item.key;b.className='evRow '+(item.role.startsWith('Pro')?'pro':'con');
+     b.append(flowElement('strong',''),flowElement('span',''),flowElement('small',''));
+   }
+   existing.delete(item.key);
+   const title='E'+String(i+1).padStart(2,'0')+'   ·   '+item.role+(item.speaker?' / '+item.speaker:'')+'   ·   '+phaseName(PHASES[item.phase-1])+'   ·   '+item.time;
+   if(b.firstChild.textContent!==title)b.firstChild.textContent=title;
+   if(b.children[1].textContent!==item.text)b.children[1].textContent=item.text;
+   const meta=(item.manual?tr('Note','笔记'):tr('Transcript','转写'))+'  ·  '+(item.source?tr('Check attribution','核对出处'):tr('Statistic · source unclear','数据 · 来源待补'))+'  ·  '+(item.year||tr('Year unclear','年份待补'));
+   if(b.lastChild.textContent!==meta)b.lastChild.textContent=meta;
+   b.onclick=()=>openEvidence(item);
+   if(box.children[i]!==b)box.insertBefore(b,box.children[i]||null);
+ });
+ existing.forEach(b=>b.remove());
+}
+let evidenceSelection;
 function evidenceClear(){
  searchRevision++;
  $('evResults').replaceChildren();
@@ -736,11 +882,17 @@ function evidenceClear(){
 }
 function openEvidence(line){
  if(myRole!=='Judge')return;
- if(line){
+ $('evIndex').hidden=!!line;
+ $('evDetail').hidden=!line;
+ const selected=line?.key?line.key+'-'+line.text:line?.id;
+ if(line&&evidenceSelection!==selected){
+   evidenceSelection=selected;
    evidenceClear();
+   $('evLocate').hidden=!line.id;
+   $('evLocate').onclick=()=>locateClip(line.id);
    $('evQuote').value=line.text;
    $('evQuery').value=line.text.slice(0,240);
-   $('evOrigin').textContent='#'+line.id+' · '+line.role+' · '+phaseName(PHASES[line.phase-1]);
+   if(line.id)$('evOrigin').textContent='#'+line.id+' · '+line.role+' · '+phaseName(PHASES[line.phase-1]);
  }
  for(const key of ['flowCards','flowLines','flowForm'])$(key).hidden=true;
  for(const key of ['flowSummary','flowSources'])$(key).classList.remove('current');
@@ -748,7 +900,7 @@ function openEvidence(line){
  $('evPage').hidden=false;
  $('flowBottom').hidden=true;
  $('flowScroll').scrollTop=0;
- $('evQuery').focus({preventScroll:true});
+ if(line)$('evQuery').focus({preventScroll:true});
 }
 function compareEvidence(original,quote){
  const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/\s+/g,' ').trim();
@@ -782,7 +934,13 @@ function showReference(item){
  return card;
 }
 function initEvidence(){
- $('evTab').textContent=tr('Evidence','证据核查');
+ $('evHeading').textContent=tr('Round evidence','本轮证据');
+ $('evManual').textContent=tr('Manual search','手动搜索');
+ $('evManual').onclick=()=>openEvidence({key:'manual',text:''});
+ $('evBack').textContent=tr('← All evidence','← 全部证据');
+ $('evBack').onclick=()=>openEvidence();
+ $('evLocate').textContent=tr('Show segment','查看发言片段');
+ refreshEvidence();
  $('evTitle').textContent=tr('Find the source','查找证据出处');
  $('evHelp').textContent=tr('Search sends only your query to Crossref. Check the original for context.','点击搜索仅向 Crossref 提交检索词。论文收录情况和原文含义需分别核对。');
  $('evQuery').placeholder=tr('Author, year, paper title or DOI','作者、年份、论文标题或 DOI');
@@ -825,6 +983,8 @@ function initEvidence(){
 }
 initEvidence();
 
+function locateClip(id){tabFlow(true);$('flowLines').querySelector('.focus')?.classList.remove('focus');
+         const el=$('clip-'+id);el?.classList.add('focus');el?.scrollIntoView({block:'center'})}
 function tabFlow(sources){
  $('evTab').classList.remove('current');$('evPage').hidden=true;$('flowBottom').hidden=false;
  $('flowForm').hidden=!flowOn();
@@ -887,8 +1047,7 @@ function paintReport(){
      const p=flowElement('p',item.text);
      for(const id of item.refs){
        const b=flowElement('button','#'+id);b.className='flowRef';
-       b.onclick=()=>{tabFlow(true);$('flowLines').querySelector('.focus')?.classList.remove('focus');
-         const el=$('clip-'+id);el?.classList.add('focus');el?.scrollIntoView({block:'center'})};
+       b.onclick=()=>locateClip(id);
        p.append(b);
      }
      card.append(p);
@@ -946,7 +1105,9 @@ async function analyzeFlow(){
 }
 function addClip(line){
  if(!flowOn()||!line.text)return;
+ if(!line.manual)line.speaker=seats[line.role]?.name;
  transcript.push(line);transcript.sort((a,b)=>a.id-b.id);
+ refreshEvidence();
  const el=document.createElement('article');el.id='clip-'+line.id;
  el.append(flowElement('h3','#'+line.id+' · '+line.role+' · '+phaseName(PHASES[line.phase-1])+' · '+line.time+(line.manual?tr(' · Note',' · 笔记'):'')),flowElement('p',line.text));
  const check=flowElement('button',tr('Check evidence','核查证据'));
@@ -1025,7 +1186,7 @@ function clearFlow(erase){
  pendingPublic.length=0;flowDirty=false;flowVersion++;flowBusy=false;flowInFlight=0;flowError='';flowUpdated=0;
  clearTimeout(flowTimer);flowTimer=null;
  if(erase){
-   transcript=[];flowReport={};flowSerial=0;
+   transcript=[];flowReport={};flowSerial=0;evidenceSelection=null;refreshEvidence();
    evidenceClear();$('flowStamp').textContent='';$('flowNote').value='';$('flowLines').replaceChildren();paintReport();tabFlow(false);flowPanel(false);
  }
 }
@@ -1134,11 +1295,22 @@ function render(){
  $('simBtn').textContent=v.sim?tr('End simulation','结束模拟'):t('sim4');
  $('autoAdvBtn').textContent=t(v.auto?'autoAdvOn':'autoAdv');
  $('phPrev').disabled=v.phase===1;$('phNext').disabled=v.phase===11;
- $('nowSpeaking').textContent=t('current')+phaseName(phase);
- $('nextUp').textContent=prep()?tr('Private team prep','队内准备'):t('speaking')+phase.pub.join(', ');
+ $('phaseBadge').textContent=tr('Speech','赛段')+'  '+v.phase+' / '+PHASES.length;
+ $('roomCode').title=room;
+ $('nowSpeaking').textContent=phaseName(phase);
+ $('scheduleTitle').textContent=tr('Round order','完整赛程');
+ for(const [id,en,zh] of [['phPrev','Previous','上一段'],['phNext','Next','下一段'],['tStart','Start','开始'],['tPause','Pause','暂停'],['tReset','Restart timer','重置计时']]){
+   $(id).title=tr(en,zh);$(id).setAttribute('aria-label',tr(en,zh));
+ }
+ $('autoAdvBtn').textContent=tr('Auto','连续')+(v.auto?' ✓':'');
+ $('autoAdvBtn').setAttribute('aria-pressed',!!v.auto);
+ $('stopPrepBtn').textContent=tr('End prep','结束准备');
+ $('switchBtn').textContent=tr('Seats','换座位');
+ if(!v.sim)$('simBtn').textContent=tr('Simulate','模拟比赛');
+ $('nextUp').textContent=prep()?tr('Private team prep','队内准备'):tr('Floor · ','发言席 · ')+phase.pub.join(' / ')+(PHASES[v.phase]?'   ·   '+tr('Next ','接下来 ')+phaseName(PHASES[v.phase]):'');
  $('phaseSeq').replaceChildren(...PHASES.map(p=>{
    const el=document.createElement('div');el.textContent=p.n+'. '+phaseName(p)+' ('+fmt(p.sec)+')';
-   if(p.n===v.phase)el.style.color='var(--pro)';return el;
+   if(p.n===v.phase)el.setAttribute('aria-current','step');return el;
  }));
  $('permBtns').replaceChildren();
  roles.forEach((role,i)=>{
@@ -1149,7 +1321,9 @@ function render(){
    av.classList.toggle('speaking',!!active);
    if(!m||av.dataset.id!==String(m.id))av.replaceChildren();av.dataset.id=m?String(m.id):'';
    setAvatar(role,m?.avatar,name);
-   $('st-'+role).textContent=active?tr('Scheduled','本阶段发言'):'—';
+   if(!m&&!v.sim)av.textContent='+';
+   av.closest('.debater').classList.toggle('vacant',!m&&!v.sim);
+   $('st-'+role).dataset.idle=active?tr('On the floor','本阶段发言'):m?tr('Seated','已入座'):'';
    if(judge&&m&&i<4){
      const b=document.createElement('button'),granted=!!v.grants?.[m.key];b.className='perm-btn '+(granted?'on':'off');
      b.textContent=role+(granted?' ✓':' ✗');b.onclick=()=>command('grant',{target:m.key,value:!granted}).catch(fail);$('permBtns').append(b);
@@ -1163,6 +1337,7 @@ function render(){
  if(bottom)log.scrollTop=log.scrollHeight;
  drawClock();buttons();
 }
+const audibleUntil=new Map();
 function drawClock(){
  if(!view)return;
  monitorRoom();
@@ -1184,7 +1359,14 @@ function drawClock(){
  $('micPulseFill').style.width=level(mic);
  roles.forEach(r=>{
    const id=seats[r]?.id;
-   $('bar-'+r).style.width=level(r===myRole?mic:media.flatMap(x=>x.client.remoteUsers).find(x=>x.uid===id&&x.audioTrack)?.audioTrack);
+   const track=r===myRole?mic:media.flatMap(x=>x.client.remoteUsers).find(x=>x.uid===id&&x.audioTrack)?.audioTrack;
+   const volume=level(track),status=$('st-'+r);
+   $('bar-'+r).style.width=volume;
+   if(track&&parseFloat(volume)>7)audibleUntil.set(r,Date.now()+550);
+   const talking=!!track&&audibleUntil.get(r)>Date.now();
+   status.closest('.debater').classList.toggle('audible',talking);
+   const label=talking?tr('Speaking','发言中'):status.dataset.idle;
+   if(status.textContent!==label)status.textContent=label;
  });
 }
 for(const [id,op] of Object.entries({phNext:'next',phPrev:'prev',tStart:'start',tPause:'pause',tReset:'restart',autoAdvBtn:'auto',stopPrepBtn:'stopPrep',simBtn:'simulate'})){
@@ -1208,9 +1390,11 @@ function buttons(){
  $('micTeamBtn').disabled=recovering||deviceBusy||!media.some(x=>x.team&&x.ready);
  $('micAllBtn').disabled=recovering||deviceBusy||!ready||!allowed(myRole);
  $('camBtn').disabled=recovering||deviceBusy||!ready||prep();
- $('micTeamBtn').textContent=t(mode==='team'?'micTeamOn':'micTeam');
- $('micAllBtn').textContent=t(mode==='all'?'micAllOn':'micAll');
- $('camBtn').textContent=t(cam?'camOff':'camOn');
+ $('micPulse').hidden=spectator;
+ for(const [id,on,label] of [['micAllBtn',mode==='all',tr('Room mic','全场麦')],['micTeamBtn',mode==='team',tr('Team mic','队内麦')],['camBtn',!!cam,tr('Camera','摄像头')]]){
+   $(id).setAttribute('aria-pressed',on);
+   $(id).textContent=label+' · '+(on?tr('On','开'):tr('Off','关'));
+ }
 }
 function closeTrack(track){if(track){try{track.stop()}catch{}try{track.close()}catch{}}}
 let micVersion=0;
@@ -1262,7 +1446,7 @@ let retryTimer,retries=0;
 function reportReady(){
  buttons();
  if(!recovering&&myRole&&media.length===(teamRole()?2:1)&&media.every(x=>x.ready)){
-   retries=0;$('retry').hidden=true;statusLine(t('joined'));
+   retries=0;$('retry').hidden=true;statusLine(myRole==='Audience'?tr('Listening','旁听中'):tr('Audio connected','语音已连接'));
  }
 }
 function retryMedia(x,e){
