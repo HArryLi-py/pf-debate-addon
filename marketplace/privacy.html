@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PF Debate Privacy Policy</title>
+<link rel="icon" href="Icon-48.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="brand" href="index.html"><img src="Icon-48.png" alt="" width="36" height="36">PF Debate</a></header>
+<main>
+<h1>PF Debate Privacy Policy</h1>
+<p>PF Debate consists of a Google Docs add-on and a separate web room for Public Forum debate.</p>
+<h2>Google Docs add-on</h2>
+<p>The add-on accesses the document you are using to apply formats, create evidence cards and insert links. Formatting and card content stay in that Google document. Apps Script stores your add-on preferences and chat display name in user properties. It stores the shared room invitation, evidence-card counter and recent document chat in document properties. Document chat is readable by collaborators who can use the add-on in that document and is limited to a rolling recent history. The app configuration includes Google’s basic email and profile permissions for identity and app installation. When you open the debate room from the add-on, the room link carries the shared invitation identifier and your language choice. The add-on does not send your document text or evidence cards to the debate room or AI service.</p>
+<h2>Debate room</h2>
+<p>When you use the separate room, it processes the room invitation, names and optional avatar links, seats, topic, timers, messages and access information. Cloudflare Workers and Durable Objects handle room state. Room participants can see shared round information and messages. The judge can reset the visible round state and clear room chat. Agora carries in-room audio and video and receives data needed to connect participants. Loading an avatar hosted by a third party also connects your browser to that host.</p>
+<h2>Judge AI and citation lookup</h2>
+<p>The judge may enable AI for a round. Public audio from a debater is sent to Cloudflare Workers AI for transcription only after that debater opts in. Team preparation audio is excluded from this feature. Debaters can withdraw consent to stop future capture. Transcripts, locally entered notes and analysis are held in the judge’s browser during the round. To produce analysis, the round topic, speech phase, selected transcript segments and notes are also sent to Cloudflare Workers AI. The app does not save those AI inputs or outputs to the shared room database. Closing the panel leaves AI running until the judge stops it. Resetting the round, leaving or refreshing clears the judge’s local round data.</p>
+<p>Citation lookup sends the search query to Crossref. If you choose external web search, your browser opens Google Search with the query. Pasted source passages used for comparison are processed locally in your browser.</p>
+<h2>Your choices and contact</h2>
+<p>You can remove your document content through Google Docs, decline AI transcription, or withdraw during a round. You can remove the add-on’s Google account access through Google Account settings. To ask a privacy question or request help removing data, contact the developer through the project’s <a href="https://github.com/HArryLi-py/pf-debate-addon/issues">support page</a> and request private follow-up. Keep document content, room links and personal details out of public issues.</p>
+</main>
+<footer>
+<nav aria-label="Help and policies">
+  <a href="privacy.html">Privacy Policy</a>
+  <a href="terms.html">Terms of Service</a>
+  <a href="https://github.com/HArryLi-py/pf-debate-addon/issues">Support</a>
+</nav>
+</footer>
+</body>
+</html>
